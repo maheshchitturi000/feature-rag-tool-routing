@@ -1,0 +1,23 @@
+# .NET build output
+**/bin/
+**/obj/
+
+# Angular and package output
+**/node_modules/
+**/dist/
+**/.angular/cache/
+
+# IDE and per-user settings
+.vs/
+**/*.csproj.user
+*.slnLaunch.user
+
+# Local secrets and environment files
+**/secrets.json
+**/appsettings.*.local.json
+.env
+.env.*
+!.env.example
+
+# Local document data
+**/data/documents/

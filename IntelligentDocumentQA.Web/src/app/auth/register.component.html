@@ -1,0 +1,29 @@
+<main class="auth-screen">
+  <section class="auth-card">
+    <a class="brand auth-brand" routerLink="/login" aria-label="Document Q&A home">
+      <span class="brand-mark">N</span>
+      <span><strong>Document Q&amp;A</strong><small>Document intelligence</small></span>
+    </a>
+    <div class="eyebrow">A PRIVATE WORKSPACE</div>
+    <h1>Create your account.</h1>
+    <p class="auth-copy">Keep your documents together and ask questions in plain language.</p>
+
+    <form (ngSubmit)="submit()">
+      <label>Full name
+        <input [(ngModel)]="fullName" name="fullName" autocomplete="name" required maxlength="200">
+      </label>
+      <label>Email
+        <input [(ngModel)]="email" name="email" type="email" autocomplete="email" required maxlength="320">
+      </label>
+      <label>Password
+        <input [(ngModel)]="password" name="password" type="password" autocomplete="new-password" required minlength="10">
+      </label>
+      <button class="auth-submit" type="submit" [disabled]="busy()">
+        {{ busy() ? 'Creating account…' : 'Create account' }}
+      </button>
+    </form>
+    <p class="auth-switch">Already registered? <a routerLink="/login">Sign in</a></p>
+    @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
+    <p class="auth-note">Passwords are stored as salted hashes. Your documents stay private to your account.</p>
+  </section>
+</main>

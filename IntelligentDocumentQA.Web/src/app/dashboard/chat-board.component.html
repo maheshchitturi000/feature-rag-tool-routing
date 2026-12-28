@@ -1,0 +1,56 @@
+<section class="chat-column">
+  <div class="intro">
+    <span class="sparkle">✳</span>
+    <div><h2>Your documents, within reach.</h2><p>Ask a question and get an answer grounded in your uploaded files.</p></div>
+  </div>
+  <div class="chat-panel">
+    @if (messages().length === 0) {
+      <div class="chat-empty">
+        <div class="empty-icon">✳</div>
+        <h3>What would you like to know?</h3>
+        <p>Answers include source excerpts so you can check the original context.</p>
+        <div class="suggestions">
+          <button (click)="useSuggestion('Summarize the key points in my documents')">Summarize key points <span>↗</span></button>
+          <button (click)="useSuggestion('What are the important requirements?')">Find important requirements <span>↗</span></button>
+        </div>
+      </div>
+    } @else {
+      <div class="messages" aria-live="polite">
+        @for (message of messages(); track $index) {
+          <article class="message" [class.user-message]="message.role === 'user'">
+            <div class="message-avatar">{{ message.role === 'user' ? 'Y' : '✳' }}</div>
+            <div class="message-body">
+              <div class="message-label">{{ message.role === 'user' ? 'YOU' : 'DOCUMENT ASSISTANT' }}</div>
+              <p>{{ message.text }}</p>
+              @if (message.sources?.length) {
+                <div class="sources">
+                  <div class="source-title">SOURCES <span>{{ message.sources?.length }}</span></div>
+                  @for (source of message.sources; track $index) {
+                    <div class="source-card">
+                      <div><strong>{{ source.documentName }}</strong><small>Page {{ source.pageNumber ?? '—' }}</small></div>
+                      <blockquote>{{ source.excerpt }}</blockquote>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </article>
+        }
+        @if (busy()) {
+          <div class="thinking"><span></span><span></span><span></span> Searching documents and drafting an answer…</div>
+        }
+      </div>
+    }
+
+    <div class="composer">
+      <textarea [(ngModel)]="question" (keydown.enter)="submitOnEnter($event)" placeholder="Ask something about your documents…" rows="2" aria-label="Question"></textarea>
+      <div class="composer-bottom">
+        <span>Press Enter to ask, Shift + Enter for a new line.</span>
+        <button class="send-button" [disabled]="busy() || !question.trim()" (click)="ask()">
+          {{ busy() ? 'Working…' : 'Ask question' }} <b>↑</b>
+        </button>
+      </div>
+    </div>
+  </div>
+  @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
+</section>

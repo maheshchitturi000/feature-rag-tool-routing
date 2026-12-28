@@ -1,0 +1,26 @@
+<main class="auth-screen">
+  <section class="auth-card">
+    <a class="brand auth-brand" routerLink="/login" aria-label="Document Q&A home">
+      <span class="brand-mark">N</span>
+      <span><strong>Document Q&amp;A</strong><small>Document intelligence</small></span>
+    </a>
+    <div class="eyebrow">YOUR PRIVATE KNOWLEDGE BASE</div>
+    <h1>Welcome back.</h1>
+    <p class="auth-copy">Sign in to ask questions across your documents.</p>
+
+    <form (ngSubmit)="submit()">
+      <label>Email
+        <input [(ngModel)]="email" name="email" type="email" autocomplete="email" required>
+      </label>
+      <label>Password
+        <input [(ngModel)]="password" name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="auth-submit" type="submit" [disabled]="busy()">
+        {{ busy() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+    <p class="auth-switch">New to Document Q&amp;A? <a routerLink="/register">Create an account</a></p>
+    @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
+    <p class="auth-note">Your documents and conversations are private to your account.</p>
+  </section>
+</main>

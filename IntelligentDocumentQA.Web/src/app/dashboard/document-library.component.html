@@ -1,0 +1,38 @@
+<aside class="library">
+  <div class="library-head">
+    <div><div class="eyebrow">YOUR LIBRARY</div><h2>Documents <span>{{ documents().length }}</span></h2></div>
+    <button class="icon-button library-icon" aria-label="Refresh documents" (click)="refresh()">↻</button>
+  </div>
+  <p class="library-copy">Upload PDFs to make them searchable in chat.</p>
+
+  <label class="dropzone" [class.has-file]="!!selectedFile()">
+    <input type="file" accept="application/pdf,.pdf" (change)="chooseFile($event)">
+    <span class="upload-icon">↑</span>
+    <strong>{{ selectedFile()?.name || 'Choose a PDF to upload' }}</strong>
+    <small>PDF files · up to 20 MB</small>
+  </label>
+  <button class="upload-button" [disabled]="!selectedFile() || uploading()" (click)="upload()">
+    {{ uploading() ? 'Uploading…' : 'Upload document' }}
+  </button>
+
+  <div class="doc-list-head"><strong>All documents</strong><span class="status-hint">{{ isProcessing ? 'Updating…' : '' }}</span></div>
+  <div class="doc-list">
+    @for (document of documents(); track document.documentId) {
+      <div class="doc-row">
+        <div class="pdf-icon">PDF</div>
+        <div class="doc-info">
+          <strong [title]="document.documentName">{{ document.documentName }}</strong>
+          <small>{{ document.processingStatus }}@if (document.processingStatus === 'Ready') { · Ready to search }</small>
+          @if (document.errorMessage) { <small class="doc-error">{{ document.errorMessage }}</small> }
+        </div>
+        <button class="delete-button" [attr.aria-label]="'Delete ' + document.documentName" (click)="deleteDocument(document)">×</button>
+      </div>
+    } @empty {
+      <div class="no-docs">No documents yet. Upload a PDF to get started.</div>
+    }
+  </div>
+
+  @if (notice()) { <div class="notice" role="status">{{ notice() }}</div> }
+  @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
+  <div class="privacy-note"><span>◈</span><div><strong>Your files stay yours</strong><small>Document search is scoped to your account.</small></div></div>
+</aside>

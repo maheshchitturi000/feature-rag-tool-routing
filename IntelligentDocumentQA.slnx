@@ -1,0 +1,31 @@
+<Solution>
+  <Folder Name="/BuildingBlocks/">
+    <Project Path="BuildingBlocks/Contracts/BuildingBlocks.Contracts.csproj" />
+    <Project Path="BuildingBlocks/Exceptions/BuildingBlocks.Exceptions.csproj" />
+    <Project Path="BuildingBlocks/Observability/BuildingBlocks.Observability.csproj" />
+  </Folder>
+  <Folder Name="/Authentication/">
+    <Project Path="Authentication/API/Authentication.API.csproj" />
+    <Project Path="Authentication/Application/Authentication.Application.csproj" />
+    <Project Path="Authentication/Domain/Authentication.Domain.csproj" />
+    <Project Path="Authentication/Infrastructure/Authentication.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Documents/">
+    <Project Path="Documents/API/Documents.API.csproj" />
+    <Project Path="Documents/Application/Documents.Application.csproj" />
+    <Project Path="Documents/Domain/Documents.Domain.csproj" />
+    <Project Path="Documents/Infrastructure/Documents.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Ingestion/">
+    <Project Path="Ingestion/API/Ingestion.API.csproj" />
+    <Project Path="Ingestion/Application/Ingestion.Application.csproj" />
+    <Project Path="Ingestion/Domain/Ingestion.Domain.csproj" />
+    <Project Path="Ingestion/Infrastructure/Ingestion.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Rag/">
+    <Project Path="Rag/API/Rag.API.csproj" />
+    <Project Path="Rag/Application/Rag.Application.csproj" />
+    <Project Path="Rag/Domain/Rag.Domain.csproj" />
+    <Project Path="Rag/Infrastructure/Rag.Infrastructure.csproj" />
+  </Folder>
+</Solution>
