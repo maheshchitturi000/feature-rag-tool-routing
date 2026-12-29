@@ -1,53 +1,56 @@
-<div class="workspace-shell">
-  <aside class="workspace-sidebar">
-    <a class="brand" routerLink="/dashboard">
-      <span class="brand-mark">N</span>
-      <span><strong>Document Q&amp;A</strong><small>Document intelligence</small></span>
-    </a>
-
-    <div class="side-label">WORKSPACE</div>
-    <button class="nav-item active" (click)="startConversation()"><span class="nav-icon">⌘</span> Knowledge assistant</button>
-
-    <div class="conversation-heading">
-      <span class="side-label">RECENT CONVERSATIONS</span>
-      <button class="icon-button small-icon" aria-label="Start a new conversation" title="New conversation" (click)="startConversation()">+</button>
+<div class="workspace">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <a class="brand" routerLink="/dashboard" aria-label="Document Q&amp;A home">
+        <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+        <strong>Document Q&amp;A</strong>
+      </a>
+      <button class="icon-button" aria-label="Search conversations" title="Search conversations" (click)="search.open()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5"/></svg></button>
     </div>
+
+    <button class="button new-chat" (click)="startConversation()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New conversation</button>
+
+    <h2 class="section-label">Conversations</h2>
     <nav class="conversation-list" aria-label="Recent conversations">
       @for (item of conversations(); track item.conversationId) {
-        <button class="conversation" [class.selected]="selectedConversationId() === item.conversationId" (click)="openConversation(item.conversationId)">
-          <span class="conversation-dot"></span>{{ item.conversationTitle }}
+        <button
+          class="conversation"
+          [class.selected]="activeConversationId() === item.conversationId"
+          [title]="item.conversationTitle"
+          (click)="openConversation(item.conversationId)"
+        >
+          <span class="conversation-title">{{ item.conversationTitle }}</span>
+          <small>{{ item.createdDate + 'Z' | date: 'd MMM, h:mm a' }}</small>
         </button>
       } @empty {
-        <p class="sidebar-empty">Your questions will appear here.</p>
+        <p class="empty-note">Your questions will appear here.</p>
       }
     </nav>
 
-    <div class="sidebar-foot"><span class="online-dot"></span> Local services<small>Development workspace</small></div>
+    <fieldset class="theme-switch">
+      <legend class="visually-hidden">Theme</legend>
+      @for (option of themes; track option.id) {
+        <label><input type="radio" name="theme" [value]="option.id" [checked]="theme.current() === option.id" (change)="theme.set(option.id)"><span>{{ option.label }}</span></label>
+      }
+    </fieldset>
+
+    <div class="account">
+      <span class="avatar" aria-hidden="true">{{ initials }}</span>
+      <span class="account-name">{{ auth.user()?.fullName || 'Your account' }}</span>
+      <button class="icon-button" aria-label="Sign out" title="Sign out" (click)="signOut()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg></button>
+    </div>
   </aside>
 
-  <main class="workspace-main">
-    <header class="topbar">
-      <div>
-        <div class="eyebrow">KNOWLEDGE BASE</div>
-        <h1>Ask your documents</h1>
-      </div>
-      <div class="userbox">
-        <div class="avatar">{{ initials }}</div>
-        <div class="user-identity"><strong>{{ auth.user()?.fullName || 'Your account' }}</strong><small>Signed in</small></div>
-        <button class="logout" (click)="signOut()">Sign out</button>
-      </div>
-    </header>
-
+  <main class="chat-area">
+    <header class="chat-header"><h1>{{ title() }}</h1></header>
     @if (error()) { <div class="error dashboard-error" role="alert">{{ error() }}</div> }
-
-    <section class="content-grid">
-      <app-chat-board
-        [conversationId]="selectedConversationId()"
-        [resetKey]="newConversationVersion()"
-        (conversationChanged)="loadConversations()"
-      />
-      <app-document-library />
-    </section>
-    <footer class="workspace-footer">AI answers can be incomplete. Check cited passages in the source documents.</footer>
+    <app-chat-board
+      [conversationId]="selectedConversationId()"
+      [resetKey]="newConversationVersion()"
+      (conversationChanged)="conversationSaved($event)"
+    />
   </main>
+
+  <app-document-library />
+  <app-history-search #search [recent]="conversations()" (picked)="openConversation($event)" />
 </div>

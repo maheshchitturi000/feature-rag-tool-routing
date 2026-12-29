@@ -37,6 +37,10 @@ export interface ConversationSummary {
   createdDate: string;
 }
 
+export interface ConversationSearchResult extends ConversationSummary {
+  snippet: string;
+}
+
 export interface StoredChatMessage {
   question: string;
   answer: string;

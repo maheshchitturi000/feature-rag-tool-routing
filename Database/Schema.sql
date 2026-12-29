@@ -75,6 +75,9 @@ GO
 IF COL_LENGTH('dbo.ChatMessages','SourcesJson') IS NULL
     ALTER TABLE dbo.ChatMessages ADD SourcesJson nvarchar(max) NULL;
 GO
+IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE name='IX_ChatMessages_ConversationId_CreatedDate' AND object_id=OBJECT_ID('dbo.ChatMessages'))
+    CREATE INDEX IX_ChatMessages_ConversationId_CreatedDate ON dbo.ChatMessages(ConversationId,CreatedDate);
+GO
 IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE name='IX_Conversations_UserId_CreatedDate' AND object_id=OBJECT_ID('dbo.Conversations'))
     CREATE INDEX IX_Conversations_UserId_CreatedDate ON dbo.Conversations(UserId,CreatedDate DESC);
 GO

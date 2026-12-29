@@ -41,7 +41,7 @@ describe('ChatBoardComponent', () => {
     answer.next(reply('a'));
     expect(board.messages().map((message) => message.text)).toEqual(['from b']);
     expect(board.activeConversationId()).toBe('b');
-    expect(changed).toHaveBeenCalled();
+    expect(changed).toHaveBeenCalledWith(null);
   });
 
   it('marks answers without sources as not based on documents', async () => {

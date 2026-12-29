@@ -45,6 +45,19 @@ public sealed class DocumentsTests
         Assert.Empty(rag.Asked!.History!);
     }
 
+    [Fact]
+    public async Task Search_trims_the_text_and_skips_empty_searches()
+    {
+        var conversations = new Conversations();
+        var chat = new ChatService(new Rag(calls), conversations);
+        Assert.Empty(await chat.SearchAsync("owner", "  ", CancellationToken.None));
+        Assert.Null(conversations.Searched);
+        await chat.SearchAsync("owner", " azure ", CancellationToken.None);
+        Assert.Equal(("owner", "azure"), conversations.Searched);
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            chat.SearchAsync("owner", new string('x', 101), CancellationToken.None));
+    }
+
     private sealed class Rag(List<string> calls) : IRagClient
     {
         public RagAskCommand? Asked { get; private set; }
@@ -85,6 +98,12 @@ public sealed class DocumentsTests
 
     private sealed class Conversations : IConversationRepository
     {
+        public (string UserId, string Query)? Searched { get; private set; }
+        public Task<IReadOnlyList<ConversationSearchResult>> SearchAsync(string userId, string query, CancellationToken cancellationToken)
+        {
+            Searched = (userId, query);
+            return Task.FromResult<IReadOnlyList<ConversationSearchResult>>([]);
+        }
         public Task<Guid> SaveAnswerAsync(string userId, string question, AnswerResult answer, CancellationToken cancellationToken) =>
             Task.FromResult(answer.ConversationId!.Value);
         public Task<IReadOnlyList<ConversationSummary>> ListForUserAsync(string userId, CancellationToken cancellationToken) =>

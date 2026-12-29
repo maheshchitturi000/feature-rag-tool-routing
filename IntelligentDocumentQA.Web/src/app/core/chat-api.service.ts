@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 import {
   AnswerResponse,
   ChatMessage,
+  ConversationSearchResult,
   ConversationSummary,
   StoredChatMessage,
 } from './api.models';
@@ -17,6 +18,12 @@ export class ChatApiService {
 
   listConversations(): Observable<ConversationSummary[]> {
     return this.http.get<ConversationSummary[]>(`${this.url}/conversations`);
+  }
+
+  search(query: string): Observable<ConversationSearchResult[]> {
+    return this.http.get<ConversationSearchResult[]>(`${this.url}/conversations/search`, {
+      params: { query },
+    });
   }
 
   ask(question: string, conversationId: string | null): Observable<AnswerResponse> {

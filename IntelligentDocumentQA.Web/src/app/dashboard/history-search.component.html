@@ -1,0 +1,24 @@
+<dialog #dialog class="search-dialog" aria-label="Search conversations" (click)="closeOnBackdrop($event)">
+  <form class="search-box" (submit)="$event.preventDefault(); pick(results()[0]?.conversationId)">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5"/></svg>
+    <input #box type="text" maxlength="100" placeholder="Search your questions and answers" aria-label="Search conversations" autocomplete="off" autofocus [value]="query() ? box.value : ''" (input)="type(box.value)">
+    <button type="button" class="icon-button" aria-label="Close search" (click)="close()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </form>
+  <div class="search-results" aria-live="polite">
+    @if (error()) {
+      <div class="error" role="alert">{{ error() }}</div>
+    } @else if (searching()) {
+      <p class="empty-note">Searching…</p>
+    } @else {
+      @if (!query() && results().length) { <h2 class="section-label">Recent</h2> }
+      @for (item of results(); track item.conversationId) {
+        <button type="button" class="conversation" (click)="pick(item.conversationId)">
+          <span class="result-head"><span class="conversation-title">{{ item.conversationTitle }}</span><small>{{ item.createdDate + 'Z' | date: 'd MMM, h:mm a' }}</small></span>
+          @if (item.parts; as parts) { <span class="snippet">{{ parts.before }}<mark>{{ parts.match }}</mark>{{ parts.after }}</span> }
+        </button>
+      } @empty {
+        <p class="empty-note">{{ query() ? 'No conversations match “' + query() + '”.' : 'You have no conversations yet.' }}</p>
+      }
+    }
+  </div>
+</dialog>

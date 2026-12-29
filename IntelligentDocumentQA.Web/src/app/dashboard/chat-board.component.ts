@@ -2,11 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  afterRenderEffect,
   effect,
   input,
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -25,12 +28,14 @@ import { httpErrorMessage } from '../core/http-error-message';
 export class ChatBoardComponent {
   readonly conversationId = input<string | null>(null);
   readonly resetKey = input(0);
-  readonly conversationChanged = output<void>();
+  /** Emits after an answer is saved: its conversation id, or null if that conversation is no longer open. */
+  readonly conversationChanged = output<string | null>();
   readonly messages = signal<ChatMessage[]>([]);
   readonly activeConversationId = signal<string | null>(null);
   readonly busy = signal(false);
   readonly error = signal('');
   question = '';
+  private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   /** Changes whenever another conversation is shown, so late answers can be recognised. */
   private view = 0;
 
@@ -38,6 +43,12 @@ export class ChatBoardComponent {
     private readonly chatApi: ChatApiService,
     private readonly destroyRef: DestroyRef,
   ) {
+    afterRenderEffect(() => {
+      this.messages();
+      this.busy();
+      const element = this.scroller().nativeElement;
+      element.scrollTop = element.scrollHeight;
+    });
     effect((onCleanup) => {
       const id = this.conversationId();
       this.resetKey();
@@ -81,7 +92,7 @@ export class ChatBoardComponent {
       )
       .subscribe({
         next: (result) => {
-          this.conversationChanged.emit();
+          this.conversationChanged.emit(view === this.view ? result.conversationId : null);
           // The answer is saved on the server; it is only shown if its conversation is still open.
           if (view !== this.view) return;
           this.activeConversationId.set(result.conversationId);

@@ -76,6 +76,7 @@ public sealed class ChatService(IRagClient rag, IConversationRepository conversa
 {
     private const int HistoryTurns = 4;
     private const int HistoryAnswerLength = 1000;
+    private const int MaxSearchLength = 100;
 
     public async Task<AnswerResult> AskAsync(AskCommand command, CancellationToken cancellationToken)
     {
@@ -103,6 +104,15 @@ public sealed class ChatService(IRagClient rag, IConversationRepository conversa
     public Task<IReadOnlyList<ConversationSummary>> ListConversationsAsync(
         string userId, CancellationToken cancellationToken) =>
         conversations.ListForUserAsync(userId, cancellationToken);
+
+    public async Task<IReadOnlyList<ConversationSearchResult>> SearchAsync(
+        string userId, string? query, CancellationToken cancellationToken)
+    {
+        var text = query?.Trim() ?? string.Empty;
+        if (text.Length > MaxSearchLength)
+            throw new ArgumentException($"Search for at most {MaxSearchLength} characters.");
+        return text.Length == 0 ? [] : await conversations.SearchAsync(userId, text, cancellationToken);
+    }
 
     public Task<IReadOnlyList<ChatMessage>> GetMessagesAsync(
         Guid conversationId, string userId, CancellationToken cancellationToken) =>

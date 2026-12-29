@@ -1,12 +1,11 @@
 <main class="auth-screen">
   <section class="auth-card">
-    <a class="brand auth-brand" routerLink="/login" aria-label="Document Q&A home">
-      <span class="brand-mark">N</span>
-      <span><strong>Document Q&amp;A</strong><small>Document intelligence</small></span>
-    </a>
-    <div class="eyebrow">YOUR PRIVATE KNOWLEDGE BASE</div>
-    <h1>Welcome back.</h1>
-    <p class="auth-copy">Sign in to ask questions across your documents.</p>
+    <a class="brand auth-brand" routerLink="/login" aria-label="Document Q&amp;A home">
+  <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+  <strong>Document Q&amp;A</strong>
+</a>
+    <h1>Sign in</h1>
+    <p class="auth-copy">Ask questions across your documents.</p>
 
     <form #form="ngForm" (ngSubmit)="submit(!!form.valid)">
       <label>Email
@@ -15,12 +14,11 @@
       <label>Password
         <input [(ngModel)]="password" name="password" type="password" autocomplete="current-password" required>
       </label>
-      <button class="auth-submit" type="submit" [disabled]="busy()">
+      @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
+      <button class="button primary auth-submit" type="submit" [disabled]="busy()">
         {{ busy() ? 'Signing in…' : 'Sign in' }}
       </button>
     </form>
     <p class="auth-switch">New to Document Q&amp;A? <a routerLink="/register">Create an account</a></p>
-    @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
-    <p class="auth-note">Your documents and conversations are private to your account.</p>
   </section>
 </main>

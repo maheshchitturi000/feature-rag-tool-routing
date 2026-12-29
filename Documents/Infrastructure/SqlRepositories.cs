@@ -84,6 +84,17 @@ public sealed class SqlConversationRepository(SqlConnectionFactory connections) 
         return rows.AsList();
     }
 
+    public async Task<IReadOnlyList<ConversationSearchResult>> SearchAsync(string userId, string query, CancellationToken cancellationToken)
+    {
+        await using var db = connections.Create();
+        var rows = await db.QueryAsync<ConversationSearchResult>(new CommandDefinition(
+            "dbo.Conversations_Search",
+            new { UserId = userId, Query = query },
+            commandType: CommandType.StoredProcedure,
+            cancellationToken: cancellationToken));
+        return rows.AsList();
+    }
+
     public async Task<IReadOnlyList<ChatMessage>> GetMessagesAsync(Guid conversationId, string userId, CancellationToken cancellationToken)
     {
         await using var db = connections.Create();

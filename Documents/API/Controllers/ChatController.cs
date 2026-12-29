@@ -27,6 +27,10 @@ public sealed class ChatController(IChatService chat) : ControllerBase
     public async Task<IActionResult> ListConversations(CancellationToken cancellationToken) =>
         Ok(await chat.ListConversationsAsync(UserId, cancellationToken));
 
+    [HttpGet("conversations/search")]
+    public async Task<IActionResult> Search([FromQuery] string? query, CancellationToken cancellationToken) =>
+        Ok(await chat.SearchAsync(UserId, query, cancellationToken));
+
     [HttpGet("conversations/{id:guid}/messages")]
     public async Task<IActionResult> GetMessages(Guid id, CancellationToken cancellationToken) =>
         Ok(await chat.GetMessagesAsync(id, UserId, cancellationToken));

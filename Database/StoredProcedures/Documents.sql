@@ -96,6 +96,30 @@ BEGIN
 END;
 GO
 
+-- Finds the user's conversations whose questions or answers contain the text, newest match first.
+-- CHARINDEX is used instead of LIKE so that %, _ and [ in the search text are ordinary characters.
+CREATE OR ALTER PROCEDURE dbo.Conversations_Search
+    @UserId nvarchar(200),
+    @Query nvarchar(100)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT TOP(30) c.ConversationId,c.ConversationTitle,hit.CreatedDate,
+        SUBSTRING(hit.Body,CASE WHEN hit.Position>40 THEN hit.Position-40 ELSE 1 END,180) AS Snippet
+    FROM dbo.Conversations AS c
+    CROSS APPLY(
+        SELECT TOP(1) m.CreatedDate,
+            CASE WHEN found.InAnswer>0 THEN m.Answer ELSE m.Question END AS Body,
+            CASE WHEN found.InAnswer>0 THEN found.InAnswer ELSE found.InQuestion END AS Position
+        FROM dbo.ChatMessages AS m
+        CROSS APPLY(SELECT CHARINDEX(@Query,m.Answer) AS InAnswer,CHARINDEX(@Query,m.Question) AS InQuestion) AS found
+        WHERE m.ConversationId=c.ConversationId AND (found.InAnswer>0 OR found.InQuestion>0)
+        ORDER BY m.CreatedDate DESC) AS hit
+    WHERE c.UserId=@UserId
+    ORDER BY hit.CreatedDate DESC;
+END;
+GO
+
 CREATE OR ALTER PROCEDURE dbo.Conversations_GetMessages
     @ConversationId uniqueidentifier,
     @UserId nvarchar(200)

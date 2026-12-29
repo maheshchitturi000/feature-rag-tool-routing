@@ -1,39 +1,37 @@
 <aside class="library">
   <div class="library-head">
-    <div><div class="eyebrow">YOUR LIBRARY</div><h2>Documents <span>{{ documents().length }}</span></h2></div>
-    <button class="icon-button library-icon" aria-label="Refresh documents" (click)="refresh()">↻</button>
+    <h2>Documents <span class="count">{{ documents().length }}</span></h2>
+    <button class="icon-button" aria-label="Refresh documents" title="Refresh" (click)="refresh()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5"/></svg></button>
   </div>
-  <p class="library-copy">Upload PDFs to make them searchable in chat.</p>
 
-  <label class="dropzone" [class.has-file]="!!selectedFile()">
+  <label class="file-picker">
     <input type="file" accept="application/pdf,.pdf" (change)="chooseFile($event)">
-    <span class="upload-icon">↑</span>
-    <strong>{{ selectedFile()?.name || 'Choose a PDF to upload' }}</strong>
-    <small>PDF files · up to 20 MB</small>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+    <span class="file-text"><strong>{{ selectedFile()?.name || 'Choose a PDF' }}</strong><small>{{ selectedFile() ? 'Click to choose another file' : 'Up to 20 MB' }}</small></span>
   </label>
-  <button class="upload-button" [disabled]="!selectedFile() || uploading()" (click)="upload()">
-    {{ uploading() ? 'Uploading…' : 'Upload document' }}
-  </button>
-
-  <div class="doc-list-head"><strong>All documents</strong><span class="status-hint">{{ isProcessing ? 'Updating…' : '' }}</span></div>
-  <div class="doc-list">
-    @for (document of documents(); track document.documentId) {
-      <div class="doc-row">
-        <div class="pdf-icon">PDF</div>
-        <div class="doc-info">
-          <strong [title]="document.documentName">{{ document.documentName }}</strong>
-          <small>{{ document.processingStatus }}@if (document.processingStatus === 'Ready') { · Ready to search }</small>
-          @if (document.errorMessage) { <small class="doc-error">{{ document.errorMessage }}</small> }
-        </div>
-        <button class="delete-button" [attr.aria-label]="'Delete ' + document.documentName" (click)="deleteDocument(document)">×</button>
-      </div>
-    } @empty {
-      <div class="no-docs">No documents yet. Upload a PDF to get started.</div>
-    }
-  </div>
+  @if (selectedFile()) {
+    <button class="button primary upload-button" [disabled]="uploading()" (click)="upload()">{{ uploading() ? 'Uploading…' : 'Upload' }}</button>
+  }
 
   @if (notice()) { <div class="notice" role="status">{{ notice() }}</div> }
   @if (listError()) { <div class="error" role="alert">{{ listError() }}</div> }
   @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
-  <div class="privacy-note"><span>◈</span><div><strong>Your files stay yours</strong><small>Document search is scoped to your account.</small></div></div>
+
+  <div class="doc-list">
+    @for (document of documents(); track document.documentId) {
+      <div class="doc-row">
+        <svg class="icon doc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+        <div class="doc-info">
+          <strong [title]="document.documentName">{{ document.documentName }}</strong>
+          <span class="status" [attr.data-status]="document.processingStatus">{{ document.processingStatus }}</span>
+          @if (document.errorMessage) { <small class="doc-error">{{ document.errorMessage }}</small> }
+        </div>
+        <button class="icon-button danger" title="Delete" [attr.aria-label]="'Delete ' + document.documentName" (click)="deleteDocument(document)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+      </div>
+    } @empty {
+      <p class="empty-note">No documents yet. Add a PDF to get started.</p>
+    }
+  </div>
+
+  <p class="library-note">Only your account can search these documents.</p>
 </aside>
