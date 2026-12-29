@@ -6,12 +6,14 @@ public sealed record RetrievedChunk(Guid ChunkId, Guid DocumentId, string UserId
 
 public interface IEmbeddingGenerator
 {
-    Task<float[]> EmbedAsync(string text, CancellationToken cancellationToken);
+    Task<IReadOnlyList<float[]>> EmbedDocumentsAsync(IReadOnlyList<string> texts, CancellationToken cancellationToken);
+    Task<IReadOnlyList<float[]>> EmbedQueriesAsync(IReadOnlyList<string> texts, CancellationToken cancellationToken);
 }
 
 public interface IAnswerGenerator
 {
-    Task<string> GenerateAsync(string prompt, CancellationToken cancellationToken);
+    /// <summary>Returns the final answer without model reasoning, or an empty string if the model did not finish one.</summary>
+    Task<string> GenerateAsync(string instructions, IReadOnlyList<ChatTurn> history, string prompt, CancellationToken cancellationToken);
 }
 
 public interface IVectorStore

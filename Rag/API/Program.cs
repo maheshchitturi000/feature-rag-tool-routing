@@ -1,4 +1,5 @@
 using BuildingBlocks.Observability;
+using BuildingBlocks.Security;
 using Rag.Application;
 using Rag.Infrastructure;
 
@@ -6,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 builder.Logging.AddDebug();
+var internalApiKey = ServiceSecrets.RequireInternalApiKey(builder.Configuration);
 builder.Services.AddControllers();
 builder.Services.AddGlobalExceptionHandling("Rag");
 builder.Services.AddRagInfrastructure(builder.Configuration);
@@ -13,6 +15,7 @@ builder.Services.AddScoped<IRagService, RagService>();
 
 var app = builder.Build();
 app.UseGlobalExceptionHandling();
+app.UseInternalApiKey(internalApiKey);
 using (var scope = app.Services.CreateScope())
 {
     try

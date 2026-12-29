@@ -10,7 +10,7 @@ public sealed class RagHttpClient(HttpClient client) : IRagClient
     {
         using var response = await client.PostAsJsonAsync(
             "/internal/ask",
-            new { request.UserId, request.Question, request.ConversationId, request.TopK },
+            request,
             cancellationToken);
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<AnswerResult>(cancellationToken: cancellationToken)

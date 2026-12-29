@@ -3,6 +3,7 @@
     <Project Path="BuildingBlocks/Contracts/BuildingBlocks.Contracts.csproj" />
     <Project Path="BuildingBlocks/Exceptions/BuildingBlocks.Exceptions.csproj" />
     <Project Path="BuildingBlocks/Observability/BuildingBlocks.Observability.csproj" />
+    <Project Path="BuildingBlocks/Security/BuildingBlocks.Security.csproj" />
   </Folder>
   <Folder Name="/Authentication/">
     <Project Path="Authentication/API/Authentication.API.csproj" />
@@ -27,5 +28,8 @@
     <Project Path="Rag/Application/Rag.Application.csproj" />
     <Project Path="Rag/Domain/Rag.Domain.csproj" />
     <Project Path="Rag/Infrastructure/Rag.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/Backend.Tests/Backend.Tests.csproj" />
   </Folder>
 </Solution>

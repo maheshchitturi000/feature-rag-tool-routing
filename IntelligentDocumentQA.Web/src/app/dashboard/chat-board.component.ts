@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, effect, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  effect,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { ChatApiService } from '../core/chat-api.service';
@@ -21,21 +31,30 @@ export class ChatBoardComponent {
   readonly busy = signal(false);
   readonly error = signal('');
   question = '';
+  /** Changes whenever another conversation is shown, so late answers can be recognised. */
+  private view = 0;
 
-  constructor(private readonly chatApi: ChatApiService) {
-    effect(() => {
+  constructor(
+    private readonly chatApi: ChatApiService,
+    private readonly destroyRef: DestroyRef,
+  ) {
+    effect((onCleanup) => {
       const id = this.conversationId();
       this.resetKey();
       this.activeConversationId.set(id);
       this.error.set('');
-      if (!id) {
-        this.messages.set([]);
-        return;
-      }
-      this.chatApi.messages(id).subscribe({
-        next: (messages) => this.messages.set(messages),
-        error: (error: unknown) => this.error.set(httpErrorMessage(error)),
-      });
+      this.messages.set([]);
+      this.busy.set(false);
+      this.view++;
+      if (!id) return;
+      const loading = untracked(() =>
+        this.chatApi.messages(id).subscribe({
+          // Keep a question that was asked while the history was still loading.
+          next: (messages) => this.messages.update((added) => [...messages, ...added]),
+          error: (error: unknown) => this.error.set(httpErrorMessage(error)),
+        }),
+      );
+      onCleanup(() => loading.unsubscribe());
     });
   }
 
@@ -47,23 +66,32 @@ export class ChatBoardComponent {
     const value = this.question.trim();
     if (!value || this.busy()) return;
 
+    const view = this.view;
     this.messages.update((messages) => [...messages, { role: 'user', text: value }]);
     this.question = '';
     this.error.set('');
     this.busy.set(true);
     this.chatApi
       .ask(value, this.activeConversationId())
-      .pipe(finalize(() => this.busy.set(false)))
+      .pipe(
+        finalize(() => {
+          if (view === this.view) this.busy.set(false);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (result) => {
+          this.conversationChanged.emit();
+          // The answer is saved on the server; it is only shown if its conversation is still open.
+          if (view !== this.view) return;
           this.activeConversationId.set(result.conversationId);
           this.messages.update((messages) => [
             ...messages,
             { role: 'assistant', text: result.answer, sources: result.sources ?? [] },
           ]);
-          this.conversationChanged.emit();
         },
         error: (error: unknown) => {
+          if (view !== this.view) return;
           this.messages.update((messages) => messages.slice(0, -1));
           this.question = value;
           this.error.set(httpErrorMessage(error, 'Could not get an answer.'));

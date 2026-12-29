@@ -21,8 +21,12 @@ export class RegisterComponent {
 
   constructor(private readonly auth: AuthApiService, private readonly router: Router) {}
 
-  submit(): void {
+  submit(valid: boolean): void {
     if (this.busy()) return;
+    if (!valid) {
+      this.error.set('Enter your name, a valid email address, and a password of 10 to 128 characters.');
+      return;
+    }
     this.error.set('');
     this.busy.set(true);
     this.auth

@@ -1,20 +1,17 @@
-using System.Text;
+using System.Threading.RateLimiting;
 using Authentication.Api;
 using Authentication.Application;
 using Authentication.Domain;
 using Authentication.Infrastructure;
 using BuildingBlocks.Observability;
+using BuildingBlocks.Security;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 builder.Logging.AddDebug();
-var signingKey = builder.Configuration["Auth:JwtSigningKey"]
-    ?? throw new InvalidOperationException("Auth:JwtSigningKey must be configured.");
-if (Encoding.UTF8.GetByteCount(signingKey) < 32)
-    throw new InvalidOperationException("Auth:JwtSigningKey must be at least 32 bytes.");
+ServiceSecrets.RequireJwtSigningKey(builder.Configuration);
 
 builder.Services.AddControllers();
 builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressModelStateInvalidFilter = false);
@@ -28,10 +25,22 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
         ?? ["http://localhost:4200"])
         .AllowAnyHeader().AllowAnyMethod()));
+// Limits are per client address. Behind a reverse proxy, configure forwarded headers first.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, cancellationToken) =>
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new { message = "Too many attempts. Wait a minute and try again." }, cancellationToken);
+    options.AddPolicy(AuthController.RateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+});
 
 var app = builder.Build();
 app.UseGlobalExceptionHandling();
 app.UseCors();
+app.UseRateLimiter();
 app.MapGet("/health", () => Results.Ok(new { service = "authentication", status = "ok" }));
 app.MapControllers();
 app.Run();

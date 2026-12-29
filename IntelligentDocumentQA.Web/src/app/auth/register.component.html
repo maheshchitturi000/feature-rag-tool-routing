@@ -8,15 +8,15 @@
     <h1>Create your account.</h1>
     <p class="auth-copy">Keep your documents together and ask questions in plain language.</p>
 
-    <form (ngSubmit)="submit()">
+    <form #form="ngForm" (ngSubmit)="submit(!!form.valid)">
       <label>Full name
         <input [(ngModel)]="fullName" name="fullName" autocomplete="name" required maxlength="200">
       </label>
       <label>Email
-        <input [(ngModel)]="email" name="email" type="email" autocomplete="email" required maxlength="320">
+        <input [(ngModel)]="email" name="email" type="email" autocomplete="email" required email maxlength="320">
       </label>
       <label>Password
-        <input [(ngModel)]="password" name="password" type="password" autocomplete="new-password" required minlength="10">
+        <input [(ngModel)]="password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
       </label>
       <button class="auth-submit" type="submit" [disabled]="busy()">
         {{ busy() ? 'Creating account…' : 'Create account' }}

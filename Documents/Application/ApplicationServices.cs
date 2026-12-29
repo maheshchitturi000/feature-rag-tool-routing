@@ -60,21 +60,37 @@ public sealed class DocumentService(
             return false;
 
         await rag.DeleteDocumentAsync(documentId, userId, cancellationToken);
-        await storage.DeleteAsync(document.FilePath, cancellationToken);
-        return await documents.DeleteForUserAsync(documentId, userId, cancellationToken);
+
+        // From here on finish the job even if the client disconnects, so nothing is left half deleted.
+        var deleted = await documents.DeleteForUserAsync(documentId, userId, CancellationToken.None);
+        // Ingestion may have written vectors between the first delete and the row disappearing. Later writes
+        // are removed by the ingestion worker, which checks that the row still exists.
+        if (document.ProcessingStatus != "Ready")
+            await rag.DeleteDocumentAsync(documentId, userId, CancellationToken.None);
+        await storage.DeleteAsync(document.FilePath, CancellationToken.None);
+        return deleted;
     }
 }
 
 public sealed class ChatService(IRagClient rag, IConversationRepository conversations) : IChatService
 {
+    private const int HistoryTurns = 4;
+    private const int HistoryAnswerLength = 1000;
+
     public async Task<AnswerResult> AskAsync(AskCommand command, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(command.Question))
             throw new ArgumentException("Question is required.");
 
         var conversationId = command.ConversationId ?? Guid.NewGuid();
+        IReadOnlyList<ChatMessage> earlier = command.ConversationId is { } existingId
+            ? await conversations.GetMessagesAsync(existingId, command.UserId, cancellationToken)
+            : [];
+        var history = earlier.TakeLast(HistoryTurns).Select(message => new ChatTurn(
+            message.Question,
+            message.Answer.Length > HistoryAnswerLength ? message.Answer[..HistoryAnswerLength] : message.Answer)).ToArray();
         var answer = await rag.AskAsync(
-            new RagAskCommand(command.UserId, command.Question.Trim(), conversationId, command.TopK),
+            new RagAskCommand(command.UserId, command.Question.Trim(), conversationId, command.TopK, history),
             cancellationToken);
         var savedId = await conversations.SaveAnswerAsync(
             command.UserId,

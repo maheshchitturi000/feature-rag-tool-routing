@@ -14,10 +14,13 @@ public sealed record LoginRequest(
 public sealed record AuthResponse(string AccessToken, string TokenType, DateTime ExpiresAt, AuthUser User);
 public sealed record AuthUser(string UserId, string Email, string FullName);
 
+public sealed record PasswordHash(string Hash, string Salt, int Iterations);
+
 public interface IPasswordHasher
 {
-    (string Hash, string Salt) Hash(string password);
-    bool Verify(string password, string hash, string salt);
+    PasswordHash Hash(string password);
+    bool Verify(string password, PasswordHash stored);
+    bool NeedsRehash(PasswordHash stored);
 }
 
 public interface ITokenIssuer

@@ -22,10 +22,18 @@ export class LoginComponent {
     private readonly auth: AuthApiService,
     private readonly router: Router,
     private readonly route: ActivatedRoute,
-  ) {}
+  ) {
+    if (this.route.snapshot.queryParamMap.has('expired')) {
+      this.error.set('Your session has expired. Sign in again.');
+    }
+  }
 
-  submit(): void {
+  submit(valid: boolean): void {
     if (this.busy()) return;
+    if (!valid) {
+      this.error.set('Enter a valid email address and your password.');
+      return;
+    }
     this.error.set('');
     this.busy.set(true);
     this.auth

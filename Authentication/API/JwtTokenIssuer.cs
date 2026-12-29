@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using Authentication.Application;
 using Authentication.Domain;
+using BuildingBlocks.Security;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Authentication.Api;
@@ -13,10 +14,7 @@ public sealed class JwtTokenIssuer(IConfiguration configuration) : ITokenIssuer
     {
         var issuer = configuration["Auth:Issuer"] ?? "IntelligentDocumentQA";
         var audience = configuration["Auth:Audience"] ?? "IntelligentDocumentQA.Web";
-        var keyText = configuration["Auth:JwtSigningKey"]
-            ?? throw new InvalidOperationException("Auth:JwtSigningKey is missing.");
-        if (Encoding.UTF8.GetByteCount(keyText) < 32)
-            throw new InvalidOperationException("Auth:JwtSigningKey must be at least 32 bytes.");
+        var keyText = ServiceSecrets.RequireJwtSigningKey(configuration);
 
         var now = DateTime.UtcNow;
         var expiresAt = now.AddMinutes(configuration.GetValue("Auth:AccessTokenMinutes", 480));

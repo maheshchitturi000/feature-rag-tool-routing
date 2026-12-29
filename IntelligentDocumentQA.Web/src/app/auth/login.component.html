@@ -8,9 +8,9 @@
     <h1>Welcome back.</h1>
     <p class="auth-copy">Sign in to ask questions across your documents.</p>
 
-    <form (ngSubmit)="submit()">
+    <form #form="ngForm" (ngSubmit)="submit(!!form.valid)">
       <label>Email
-        <input [(ngModel)]="email" name="email" type="email" autocomplete="email" required>
+        <input [(ngModel)]="email" name="email" type="email" autocomplete="email" required email>
       </label>
       <label>Password
         <input [(ngModel)]="password" name="password" type="password" autocomplete="current-password" required>

@@ -32,6 +32,8 @@
                     </div>
                   }
                 </div>
+              } @else if (message.role === 'assistant') {
+                <small class="general-answer">Not based on your documents</small>
               }
             </div>
           </article>

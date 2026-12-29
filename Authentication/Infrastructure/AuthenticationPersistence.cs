@@ -45,4 +45,14 @@ public sealed class SqlUserRepository(AuthenticationDbConnectionFactory connecti
             throw new ConflictException("An account with this email already exists.");
         }
     }
+
+    public async Task UpdatePasswordAsync(User user, CancellationToken cancellationToken)
+    {
+        await using var db = connections.Create();
+        await db.ExecuteAsync(new CommandDefinition(
+            "dbo.Authentication_User_UpdatePassword",
+            new { user.UserId, user.PasswordHash, user.PasswordSalt, user.PasswordIterations },
+            commandType: CommandType.StoredProcedure,
+            cancellationToken: cancellationToken));
+    }
 }

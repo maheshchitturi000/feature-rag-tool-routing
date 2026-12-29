@@ -1,5 +1,6 @@
 using System.Text;
 using BuildingBlocks.Observability;
+using BuildingBlocks.Security;
 using Documents.Application;
 using Documents.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -9,10 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 builder.Logging.AddDebug();
-var signingKey = builder.Configuration["Auth:JwtSigningKey"]
-    ?? throw new InvalidOperationException("Auth:JwtSigningKey must be configured.");
-if (Encoding.UTF8.GetByteCount(signingKey) < 32)
-    throw new InvalidOperationException("Auth:JwtSigningKey must be at least 32 bytes.");
+var signingKey = ServiceSecrets.RequireJwtSigningKey(builder.Configuration);
+ServiceSecrets.RequireInternalApiKey(builder.Configuration);
 
 builder.Services.AddControllers();
 builder.Services.AddGlobalExceptionHandling("Documents");

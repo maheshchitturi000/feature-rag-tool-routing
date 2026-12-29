@@ -5,6 +5,19 @@ CREATE OR ALTER PROCEDURE dbo.IngestionJobs_ClaimNext
 AS
 BEGIN
     SET NOCOUNT ON;
+    -- A job whose worker died on its last attempt never reached IngestionJobs_Fail. Keep the limit equal to
+    -- the one in SqlIngestionQueue.FailAsync.
+    DECLARE @Abandoned TABLE(DocumentId uniqueidentifier);
+    DECLARE @Message nvarchar(2000) = N'Processing stopped unexpectedly too many times.';
+    UPDATE dbo.IngestionJobs
+    SET Status='Failed',ErrorMessage=@Message
+    OUTPUT inserted.DocumentId INTO @Abandoned
+    WHERE Status='Processing' AND Attempts>=3 AND StartedDate<DATEADD(minute,-15,SYSUTCDATETIME());
+    UPDATE d
+    SET ProcessingStatus='Failed',ErrorMessage=@Message
+    FROM dbo.Documents AS d
+    INNER JOIN @Abandoned AS a ON a.DocumentId=d.DocumentId;
+
     ;WITH NextJob AS
     (
         SELECT TOP(1) *
@@ -45,6 +58,15 @@ BEGIN
         UPDATE dbo.Documents
         SET ProcessingStatus='Failed',ErrorMessage=@ErrorMessage
         WHERE DocumentId=@DocumentId;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.Documents_Exists
+    @DocumentId uniqueidentifier
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT CONVERT(bit, CASE WHEN EXISTS(SELECT 1 FROM dbo.Documents WHERE DocumentId=@DocumentId) THEN 1 ELSE 0 END);
 END;
 GO
 

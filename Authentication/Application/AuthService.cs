@@ -7,28 +7,28 @@ namespace Authentication.Application;
 
 public sealed class PasswordHasher : IPasswordHasher
 {
-    private const int Iterations = 210_000;
+    private const int Iterations = 600_000;
     private const int SaltSize = 16;
     private const int HashSize = 32;
 
-    public (string Hash, string Salt) Hash(string password)
+    public PasswordHash Hash(string password)
     {
         var salt = RandomNumberGenerator.GetBytes(SaltSize);
         var hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, Iterations, HashAlgorithmName.SHA256, HashSize);
-        return (Convert.ToBase64String(hash), Convert.ToBase64String(salt));
+        return new PasswordHash(Convert.ToBase64String(hash), Convert.ToBase64String(salt), Iterations);
     }
 
-    public bool Verify(string password, string hash, string salt)
+    public bool Verify(string password, PasswordHash stored)
     {
         try
         {
-            var expected = Convert.FromBase64String(hash);
-            var saltBytes = Convert.FromBase64String(salt);
-            if (expected.Length != HashSize || saltBytes.Length != SaltSize)
+            var expected = Convert.FromBase64String(stored.Hash);
+            var saltBytes = Convert.FromBase64String(stored.Salt);
+            if (stored.Iterations <= 0 || expected.Length != HashSize || saltBytes.Length != SaltSize)
                 return false;
 
             var actual = Rfc2898DeriveBytes.Pbkdf2(
-                password, saltBytes, Iterations, HashAlgorithmName.SHA256, expected.Length);
+                password, saltBytes, stored.Iterations, HashAlgorithmName.SHA256, expected.Length);
             return CryptographicOperations.FixedTimeEquals(actual, expected);
         }
         catch (FormatException)
@@ -36,6 +36,8 @@ public sealed class PasswordHasher : IPasswordHasher
             return false;
         }
     }
+
+    public bool NeedsRehash(PasswordHash stored) => stored.Iterations < Iterations;
 }
 
 public sealed class AuthService(
@@ -61,8 +63,8 @@ public sealed class AuthService(
         if (await users.FindByEmailAsync(email, cancellationToken) is not null)
             throw new ConflictException("An account with this email already exists.");
 
-        var (hash, salt) = passwords.Hash(password);
-        var user = new User(Guid.NewGuid(), fullName, email, hash, salt, DateTime.UtcNow);
+        var hashed = passwords.Hash(password);
+        var user = new User(Guid.NewGuid(), fullName, email, hashed.Hash, hashed.Salt, hashed.Iterations, DateTime.UtcNow);
         await users.AddAsync(user, cancellationToken);
         return tokens.Issue(user);
     }
@@ -75,8 +77,25 @@ public sealed class AuthService(
             return null;
 
         var user = await users.FindByEmailAsync(email, cancellationToken);
-        return user is not null && passwords.Verify(password, user.PasswordHash, user.PasswordSalt)
-            ? tokens.Issue(user)
-            : null;
+        if (user is null)
+            return null;
+
+        var stored = new PasswordHash(user.PasswordHash, user.PasswordSalt, user.PasswordIterations);
+        if (!passwords.Verify(password, stored))
+            return null;
+
+        if (passwords.NeedsRehash(stored))
+        {
+            var upgraded = passwords.Hash(password);
+            user = user with
+            {
+                PasswordHash = upgraded.Hash,
+                PasswordSalt = upgraded.Salt,
+                PasswordIterations = upgraded.Iterations
+            };
+            await users.UpdatePasswordAsync(user, cancellationToken);
+        }
+
+        return tokens.Issue(user);
     }
 }

@@ -1,3 +1,4 @@
+using BuildingBlocks.Security;
 using Documents.Application;
 using Documents.Domain;
 using Microsoft.Extensions.Configuration;
@@ -17,7 +18,9 @@ public static class Registration
         services.AddHttpClient<IRagClient, RagHttpClient>(client =>
         {
             client.BaseAddress = new Uri(configuration["Services:Rag"] ?? "http://localhost:5083");
-            client.Timeout = TimeSpan.FromMinutes(4);
+            client.DefaultRequestHeaders.Add(InternalApiKey.HeaderName, ServiceSecrets.RequireInternalApiKey(configuration));
+            // An answer can need two model calls, each allowed 3 minutes by the Rag service.
+            client.Timeout = TimeSpan.FromMinutes(7);
         });
         return services;
     }

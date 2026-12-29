@@ -33,6 +33,7 @@
   </div>
 
   @if (notice()) { <div class="notice" role="status">{{ notice() }}</div> }
+  @if (listError()) { <div class="error" role="alert">{{ listError() }}</div> }
   @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
   <div class="privacy-note"><span>◈</span><div><strong>Your files stay yours</strong><small>Document search is scoped to your account.</small></div></div>
 </aside>

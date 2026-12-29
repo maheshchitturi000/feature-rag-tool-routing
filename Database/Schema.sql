@@ -12,6 +12,10 @@ CREATE TABLE dbo.Users(
     PasswordSalt varchar(100) NOT NULL,
     CreatedDate datetime2 NOT NULL DEFAULT SYSUTCDATETIME());
 GO
+-- Accounts created before this column existed were hashed with 210000 iterations.
+IF COL_LENGTH('dbo.Users','PasswordIterations') IS NULL
+    ALTER TABLE dbo.Users ADD PasswordIterations int NOT NULL CONSTRAINT DF_Users_PasswordIterations DEFAULT 210000;
+GO
 IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE name='UX_Users_Email' AND object_id=OBJECT_ID('dbo.Users'))
     CREATE UNIQUE INDEX UX_Users_Email ON dbo.Users(Email);
 GO

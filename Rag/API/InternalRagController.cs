@@ -5,7 +5,7 @@ using Rag.Application;
 namespace Rag.Api;
 
 public sealed record IndexRequest(IReadOnlyList<IndexChunk> Chunks);
-public sealed record AskRequest(string UserId, string Question, Guid? ConversationId = null, int? TopK = null);
+public sealed record AskRequest(string UserId, string Question, Guid? ConversationId = null, int? TopK = null, IReadOnlyList<ChatTurn>? History = null);
 
 [ApiController]
 [Route("internal")]
@@ -28,6 +28,6 @@ public sealed class InternalRagController(IRagService rag) : ControllerBase
     [HttpPost("ask")]
     public async Task<IActionResult> Ask(AskRequest request, CancellationToken cancellationToken) =>
         Ok(await rag.AskAsync(
-            new RagAskCommand(request.UserId, request.Question, request.ConversationId, request.TopK),
+            new RagAskCommand(request.UserId, request.Question, request.ConversationId, request.TopK, request.History),
             cancellationToken));
 }

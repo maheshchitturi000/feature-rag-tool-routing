@@ -20,6 +20,8 @@ public sealed class DocumentIngestionProcessor(
     IDocumentProcessingStateStore documents,
     IConfiguration configuration) : IDocumentIngestionProcessor
 {
+    private const int BatchSize = 32;
+
     public async Task ProcessAsync(IngestionJob job, CancellationToken cancellationToken)
     {
         await documents.SetStatusAsync(job.DocumentId, "Processing", null, cancellationToken);
@@ -48,7 +50,26 @@ public sealed class DocumentIngestionProcessor(
         if (chunks.Count == 0)
             throw new InvalidOperationException("No extractable text found. Scanned PDFs need OCR, which is not included.");
 
-        await indexer.IndexAsync(chunks, cancellationToken);
+        try
+        {
+            // A retry or re-index can produce fewer chunks than before, so clear the old ones first.
+            await indexer.DeleteDocumentAsync(job.DocumentId, job.UserId, cancellationToken);
+            foreach (var batch in chunks.Chunk(BatchSize))
+            {
+                // The user may delete the document while it is being indexed.
+                if (!await documents.ExistsAsync(job.DocumentId, cancellationToken))
+                    return;
+                await indexer.IndexAsync(batch, cancellationToken);
+            }
+        }
+        finally
+        {
+            // Runs after a failure too, because earlier batches may already be searchable.
+            if (!cancellationToken.IsCancellationRequested
+                && !await documents.ExistsAsync(job.DocumentId, cancellationToken))
+                await indexer.DeleteDocumentAsync(job.DocumentId, job.UserId, cancellationToken);
+        }
+
         await documents.SetStatusAsync(job.DocumentId, "Ready", null, cancellationToken);
     }
 }
@@ -78,13 +99,14 @@ public sealed class IngestionJobWorker(
                     await processor.ProcessAsync(job, stoppingToken);
                     await queue.CompleteAsync(job.DocumentId, stoppingToken);
                 }
-                catch (Exception exception) when (exception is not OperationCanceledException)
+                // HTTP timeouts are also OperationCanceledExceptions, so test for shutdown rather than the type.
+                catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
                 {
                     logger.LogError(exception, "Ingestion failed for {DocumentId}", job.DocumentId);
                     await queue.FailAsync(job, exception.Message, stoppingToken);
                 }
             }
-            catch (Exception exception) when (exception is not OperationCanceledException)
+            catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
             {
                 logger.LogError(exception, "Ingestion worker could not claim a job");
                 await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);

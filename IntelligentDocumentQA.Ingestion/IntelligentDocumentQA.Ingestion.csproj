@@ -1,8 +1,0 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
-  <PropertyGroup><TargetFramework>net10.0</TargetFramework><Authors>Mahesh</Authors><Company>Mahesh</Company><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\IntelligentDocumentQA.Domain\IntelligentDocumentQA.Domain.csproj" />
-    <ProjectReference Include="..\IntelligentDocumentQA.Services\IntelligentDocumentQA.Services.csproj" />
-    <ProjectReference Include="..\IntelligentDocumentQA.Infrastructure\IntelligentDocumentQA.Infrastructure.csproj" />
-  </ItemGroup>
-</Project>

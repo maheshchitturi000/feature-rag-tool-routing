@@ -13,6 +13,7 @@ public interface IIngestionQueue
 
 public interface IDocumentProcessingStateStore
 {
+    Task<bool> ExistsAsync(Guid documentId, CancellationToken cancellationToken);
     Task SetStatusAsync(Guid documentId, string status, string? errorMessage, CancellationToken cancellationToken);
 }
 
@@ -26,4 +27,5 @@ public sealed record PdfPageText(int PageNumber, string Text);
 public interface IRagIndexer
 {
     Task IndexAsync(IReadOnlyList<IndexChunk> chunks, CancellationToken cancellationToken);
+    Task DeleteDocumentAsync(Guid documentId, string userId, CancellationToken cancellationToken);
 }

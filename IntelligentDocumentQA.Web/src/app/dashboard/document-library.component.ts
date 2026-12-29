@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { exhaustMap, finalize, interval, startWith } from 'rxjs';
+import { EMPTY, catchError, exhaustMap, finalize, interval, startWith } from 'rxjs';
 import { DocumentItem } from '../core/api.models';
 import { DocumentsApiService } from '../core/documents-api.service';
 import { httpErrorMessage } from '../core/http-error-message';
@@ -16,6 +16,7 @@ export class DocumentLibraryComponent implements OnInit {
   readonly selectedFile = signal<File | null>(null);
   readonly uploading = signal(false);
   readonly error = signal('');
+  readonly listError = signal('');
   readonly notice = signal('');
 
   constructor(private readonly api: DocumentsApiService, private readonly destroyRef: DestroyRef) {}
@@ -24,13 +25,18 @@ export class DocumentLibraryComponent implements OnInit {
     interval(4000)
       .pipe(
         startWith(0),
-        exhaustMap(() => this.api.list()),
+        // Handled per request: an error reaching the outer stream would end the polling.
+        exhaustMap(() =>
+          this.api.list().pipe(
+            catchError((error: unknown) => {
+              this.listError.set(httpErrorMessage(error));
+              return EMPTY;
+            }),
+          ),
+        ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe({
-        next: (items) => this.documents.set(items),
-        error: (error: unknown) => this.error.set(httpErrorMessage(error)),
-      });
+      .subscribe((items) => this.showDocuments(items));
   }
 
   chooseFile(event: Event): void {
@@ -70,9 +76,14 @@ export class DocumentLibraryComponent implements OnInit {
 
   refresh(): void {
     this.api.list().subscribe({
-      next: (items) => this.documents.set(items),
-      error: (error: unknown) => this.error.set(httpErrorMessage(error)),
+      next: (items) => this.showDocuments(items),
+      error: (error: unknown) => this.listError.set(httpErrorMessage(error)),
     });
+  }
+
+  private showDocuments(items: DocumentItem[]): void {
+    this.documents.set(items);
+    this.listError.set('');
   }
 
   get isProcessing(): boolean {

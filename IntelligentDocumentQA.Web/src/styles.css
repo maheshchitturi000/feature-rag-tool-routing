@@ -149,6 +149,7 @@ a { color: inherit; }
 .privacy-note strong, .privacy-note small { display: block; }
 .privacy-note strong { color: #5b6a7e; font-size: 9px; }
 .privacy-note small { margin-top: 4px; color: #919ba8; font-size: 8px; line-height: 1.4; }
+.general-answer { color: #8994a3; font-size: 10px; }
 .notice, .error { margin-top: 9px; padding: 9px 10px; border-radius: 7px; font-size: 10px; line-height: 1.5; }
 .notice { background: #edf7f0; color: #47795a; }
 .error { background: #fff0ef; color: #a84e4a; }

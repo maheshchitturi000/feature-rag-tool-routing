@@ -1,3 +1,4 @@
+using BuildingBlocks.Security;
 using Ingestion.Domain;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,7 +14,12 @@ public static class Registration
         services.AddScoped<IDocumentProcessingStateStore, SqlDocumentProcessingStateStore>();
         services.AddSingleton<IPdfTextExtractor, PdfPigTextExtractor>();
         services.AddHttpClient<IRagIndexer, RagIndexerHttpClient>(client =>
-            client.BaseAddress = new Uri(configuration["Services:Rag"] ?? "http://localhost:5083"));
+        {
+            client.BaseAddress = new Uri(configuration["Services:Rag"] ?? "http://localhost:5083");
+            client.DefaultRequestHeaders.Add(InternalApiKey.HeaderName, ServiceSecrets.RequireInternalApiKey(configuration));
+            // Applies to one batch of chunks, not to the whole document.
+            client.Timeout = TimeSpan.FromMinutes(5);
+        });
         return services;
     }
 }
