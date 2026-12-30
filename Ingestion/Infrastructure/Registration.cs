@@ -17,7 +17,6 @@ public static class Registration
         {
             client.BaseAddress = new Uri(configuration["Services:Rag"] ?? "http://localhost:5083");
             client.DefaultRequestHeaders.Add(InternalApiKey.HeaderName, ServiceSecrets.RequireInternalApiKey(configuration));
-            // Applies to one batch of chunks, not to the whole document.
             client.Timeout = TimeSpan.FromMinutes(5);
         });
         return services;

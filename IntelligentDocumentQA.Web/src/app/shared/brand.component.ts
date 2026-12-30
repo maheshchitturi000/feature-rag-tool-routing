@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-/** The logo and name. public/favicon.svg is the same mark in fixed colors. */
 @Component({
   selector: 'app-brand',
   standalone: true,

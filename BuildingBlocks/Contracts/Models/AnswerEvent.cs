@@ -1,9 +1,5 @@
 namespace BuildingBlocks.Contracts;
 
-/// <summary>
-/// One line of a streamed answer. "status" says what is happening, "delta" adds text, and "done" carries the
-/// complete answer, which replaces the text so far. "error" ends a stream that had already started.
-/// </summary>
 public sealed record AnswerEvent(string Type, string? Text = null, AnswerResult? Result = null)
 {
     public const string StatusType = "status";

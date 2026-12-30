@@ -30,7 +30,6 @@ public sealed class IngestionJobWorker(
                     await processor.ProcessAsync(job, stoppingToken);
                     await queue.CompleteAsync(job.DocumentId, stoppingToken);
                 }
-                // HTTP timeouts are also OperationCanceledExceptions, so test for shutdown rather than the type.
                 catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
                 {
                     logger.LogError(exception, "Ingestion failed for {DocumentId}", job.DocumentId);

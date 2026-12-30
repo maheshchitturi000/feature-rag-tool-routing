@@ -29,7 +29,6 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   text: string;
   sources?: SourceReference[];
-  /** Set while the answer is still being written. */
   streaming?: boolean;
 }
 

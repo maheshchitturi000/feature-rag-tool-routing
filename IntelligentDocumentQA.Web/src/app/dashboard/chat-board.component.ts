@@ -29,7 +29,6 @@ import { httpErrorMessage } from '../core/http-error-message';
 export class ChatBoardComponent {
   readonly conversationId = input<string | null>(null);
   readonly resetKey = input(0);
-  /** Emits after an answer is saved: its conversation id, or null if that conversation is no longer open. */
   readonly conversationChanged = output<string | null>();
   readonly messages = signal<ChatMessage[]>([]);
   readonly activeConversationId = signal<string | null>(null);
@@ -40,7 +39,6 @@ export class ChatBoardComponent {
   question = '';
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   private followAnswer = true;
-  /** Changes whenever another conversation is shown, so late answers can be recognised. */
   private view = 0;
 
   constructor(
@@ -66,7 +64,6 @@ export class ChatBoardComponent {
       if (!id) return;
       const loading = untracked(() =>
         this.chatApi.messages(id).subscribe({
-          // Keep a question that was asked while the history was still loading.
           next: (messages) => this.messages.update((added) => [...messages, ...added]),
           error: (error: unknown) => this.error.set(httpErrorMessage(error)),
         }),
@@ -118,7 +115,6 @@ export class ChatBoardComponent {
               break;
             case 'done':
               this.conversationChanged.emit(open ? event.result.conversationId : null);
-              // The answer is saved on the server; it is only shown if its conversation is still open.
               if (!open) return;
               this.activeConversationId.set(event.result.conversationId);
               this.showAnswer(() => ({ text: event.result.answer, sources: event.result.sources }));
@@ -131,13 +127,11 @@ export class ChatBoardComponent {
       });
   }
 
-  /** Keeps following a growing answer unless the user has scrolled up to read. */
   scrolled(): void {
     const element = this.scroller().nativeElement;
     this.followAnswer = element.scrollHeight - element.scrollTop - element.clientHeight < 60;
   }
 
-  /** Updates the answer being written, or adds it if this is its first part. */
   private showAnswer(change: (text: string) => Omit<ChatMessage, 'role'>): void {
     this.messages.update((messages) => {
       const current = messages.at(-1);

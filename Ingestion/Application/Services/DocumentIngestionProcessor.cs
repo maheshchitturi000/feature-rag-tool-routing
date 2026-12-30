@@ -44,11 +44,9 @@ public sealed class DocumentIngestionProcessor(
 
         try
         {
-            // A retry or re-index can produce fewer chunks than before, so clear the old ones first.
             await indexer.DeleteDocumentAsync(job.DocumentId, job.UserId, cancellationToken);
             foreach (var batch in chunks.Chunk(BatchSize))
             {
-                // The user may delete the document while it is being indexed.
                 if (!await documents.ExistsAsync(job.DocumentId, cancellationToken))
                     return;
                 await indexer.IndexAsync(batch, cancellationToken);
@@ -56,7 +54,6 @@ public sealed class DocumentIngestionProcessor(
         }
         finally
         {
-            // Runs after a failure too, because earlier batches may already be searchable.
             if (!cancellationToken.IsCancellationRequested
                 && !await documents.ExistsAsync(job.DocumentId, cancellationToken))
                 await indexer.DeleteDocumentAsync(job.DocumentId, job.UserId, cancellationToken);

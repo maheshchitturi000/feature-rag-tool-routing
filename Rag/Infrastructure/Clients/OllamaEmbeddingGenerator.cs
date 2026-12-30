@@ -18,7 +18,6 @@ public sealed class OllamaEmbeddingGenerator(HttpClient client, IConfiguration c
     private async Task<IReadOnlyList<float[]>> EmbedAsync(
         string taskPrefix, IReadOnlyList<string> texts, CancellationToken cancellationToken)
     {
-        // nomic-embed-text is trained with task prefixes; other models would treat them as content.
         var input = Model.StartsWith("nomic-embed-text", StringComparison.OrdinalIgnoreCase)
             ? texts.Select(text => taskPrefix + text).ToArray()
             : texts;

@@ -48,7 +48,6 @@ public sealed class RagService(
         var question = request.Question.Trim();
         var history = request.History ?? [];
 
-        // Always search first: whether documents are relevant is decided by what they contain, not by a guess.
         var results = await SearchAsync(request, question, history, cancellationToken);
         if (results.Count > 0)
         {
@@ -69,7 +68,6 @@ public sealed class RagService(
                     continue;
                 }
 
-                // Hold the text back while it could still turn out to be the "not in documents" marker.
                 var start = text.ToString().TrimStart();
                 if (start.StartsWith(NotInDocuments, StringComparison.OrdinalIgnoreCase))
                     break;
@@ -93,7 +91,6 @@ public sealed class RagService(
             }
         }
 
-        // No sources on the result tells the client that this answer is not based on the user's documents.
         yield return AnswerEvent.Status("Not found in your documents. Answering from general knowledge");
         var general = new StringBuilder();
         await foreach (var piece in answers.GenerateAsync(GeneralInstructions, history, question, cancellationToken))
@@ -113,7 +110,6 @@ public sealed class RagService(
     private async Task<IReadOnlyList<RetrievedChunk>> SearchAsync(
         RagAskCommand request, string question, IReadOnlyList<ChatTurn> history, CancellationToken cancellationToken)
     {
-        // A follow-up such as "what about the second one?" only finds its subject together with the previous question.
         string[] queries = history.Count == 0 ? [question] : [question, $"{history[^1].Question} {question}"];
         var queryVectors = await embeddings.EmbedQueriesAsync(queries, cancellationToken);
         EnsureVectorSize(queryVectors, queries.Length);

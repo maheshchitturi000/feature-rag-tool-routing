@@ -12,11 +12,6 @@ public static class JsonLines
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
-    /// <summary>
-    /// Sends each item as one line of JSON as soon as it is available. A failure before the first item is
-    /// thrown, so the caller gets a normal error status. After that the status is already sent, so the
-    /// failure is recorded and <paramref name="failure"/> becomes the last line.
-    /// </summary>
     public static async Task WriteJsonLinesAsync<T>(
         this HttpContext context, IAsyncEnumerable<T> items, T failure, CancellationToken cancellationToken)
     {
@@ -29,7 +24,7 @@ public static class JsonLines
                 {
                     response.ContentType = "application/x-ndjson";
                     response.Headers.CacheControl = "no-store";
-                    response.Headers["X-Accel-Buffering"] = "no"; // Stops nginx from holding the answer back.
+                    response.Headers["X-Accel-Buffering"] = "no";
                 }
                 await WriteAsync(response, item, cancellationToken);
             }

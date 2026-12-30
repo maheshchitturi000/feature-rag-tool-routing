@@ -25,7 +25,6 @@ export class DocumentLibraryComponent implements OnInit {
     interval(4000)
       .pipe(
         startWith(0),
-        // Handled per request: an error reaching the outer stream would end the polling.
         exhaustMap(() =>
           this.api.list().pipe(
             catchError((error: unknown) => {

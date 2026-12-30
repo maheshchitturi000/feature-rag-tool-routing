@@ -20,9 +20,7 @@ import { HistorySearchComponent } from './history-search.component';
 })
 export class DashboardComponent implements OnInit {
   readonly conversations = signal<ConversationSummary[]>([]);
-  /** The conversation the chat board was asked to load. */
   readonly selectedConversationId = signal<string | null>(null);
-  /** The conversation on screen, which also covers one that was just started. */
   readonly activeConversationId = signal<string | null>(null);
   readonly themes = themes;
   readonly newConversationVersion = signal(0);

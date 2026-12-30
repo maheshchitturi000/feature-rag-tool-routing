@@ -13,7 +13,6 @@ export function httpErrorMessage(
   const message = body?.message;
   if (typeof message === 'string') return message;
 
-  // ASP.NET Core model validation: { errors: { Password: ['...'] } }
   const errors = body?.errors;
   if (errors && typeof errors === 'object') {
     const messages = Object.values(errors)
@@ -24,7 +23,6 @@ export function httpErrorMessage(
   return fallback;
 }
 
-/** Requests that read a streamed response receive their error body as text. */
 function parseBody(body: unknown): { message?: unknown; errors?: unknown } | null {
   if (typeof body !== 'string') return body as { message?: unknown; errors?: unknown } | null;
   try {

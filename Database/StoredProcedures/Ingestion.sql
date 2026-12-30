@@ -5,8 +5,6 @@ CREATE OR ALTER PROCEDURE dbo.IngestionJobs_ClaimNext
 AS
 BEGIN
     SET NOCOUNT ON;
-    -- A job whose worker died on its last attempt never reached IngestionJobs_Fail. Keep the limit equal to
-    -- the one in SqlIngestionQueue.FailAsync.
     DECLARE @Abandoned TABLE(DocumentId uniqueidentifier);
     DECLARE @Message nvarchar(2000) = N'Processing stopped unexpectedly too many times.';
     UPDATE dbo.IngestionJobs

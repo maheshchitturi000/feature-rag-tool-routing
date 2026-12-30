@@ -27,7 +27,6 @@ public sealed class QdrantVectorStore(HttpClient client, IConfiguration configur
             check.EnsureSuccessStatusCode();
         }
 
-        // Qdrant Cloud can reject filters on fields without a payload index. Creating an existing index is a no-op.
         foreach (var field in new[] { "userId", "documentId" })
         {
             using var index = await client.PutAsJsonAsync(

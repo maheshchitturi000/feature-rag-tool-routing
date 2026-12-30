@@ -2,10 +2,6 @@ using System.Threading.Channels;
 
 namespace Authentication.Application;
 
-/// <summary>
-/// Requests are answered before the account is looked up, so neither the reply nor its timing shows
-/// whether an email address is registered.
-/// </summary>
 public sealed class PasswordResetQueue
 {
     private readonly Channel<string> _emails = Channel.CreateBounded<string>(

@@ -60,10 +60,7 @@ public sealed class DocumentService(
 
         await rag.DeleteDocumentAsync(documentId, userId, cancellationToken);
 
-        // From here on finish the job even if the client disconnects, so nothing is left half deleted.
         var deleted = await documents.DeleteForUserAsync(documentId, userId, CancellationToken.None);
-        // Ingestion may have written vectors between the first delete and the row disappearing. Later writes
-        // are removed by the ingestion worker, which checks that the row still exists.
         if (document.ProcessingStatus != "Ready")
             await rag.DeleteDocumentAsync(documentId, userId, CancellationToken.None);
         await storage.DeleteAsync(document.FilePath, CancellationToken.None);

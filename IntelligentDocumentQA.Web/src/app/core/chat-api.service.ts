@@ -26,7 +26,6 @@ export class ChatApiService {
     });
   }
 
-  /** Emits the parts of the answer while the server is still writing it, one per line of JSON. */
   ask(question: string, conversationId: string | null): Observable<AnswerEvent> {
     return defer(() => {
       let parsed = 0;
@@ -38,7 +37,6 @@ export class ChatApiService {
         )
         .pipe(
           mergeMap((event) => {
-            // Both carry everything received so far, so continue after the last complete line.
             const text =
               event.type === HttpEventType.DownloadProgress
                 ? (event as HttpDownloadProgressEvent).partialText

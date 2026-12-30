@@ -10,7 +10,6 @@ namespace Rag.Infrastructure;
 
 public sealed class OllamaAnswerGenerator(HttpClient client, IConfiguration configuration) : IAnswerGenerator
 {
-    // HttpClient.Timeout stops counting once the first token arrives, so the whole answer needs its own limit.
     private static readonly TimeSpan AnswerTimeout = TimeSpan.FromMinutes(3);
 
     public async IAsyncEnumerable<string> GenerateAsync(
@@ -32,13 +31,10 @@ public sealed class OllamaAnswerGenerator(HttpClient client, IConfiguration conf
             model = configuration["Ollama:ChatModel"] ?? "qwen3:4b",
             messages,
             stream = true,
-            // With think=false qwen3:4b writes its reasoning into the answer. With think=true Ollama
-            // returns it in a separate field, which is ignored here.
             think = configuration.GetValue("Ollama:Think", true),
             options = new { num_predict = configuration.GetValue("Ollama:MaxTokens", 2048) }
         };
 
-        // Ollama answers 500 when its model process crashes while loading, and starts a new one on the next request.
         var attempt = await SendAsync(body, limit.Token);
         if (attempt.StatusCode == HttpStatusCode.InternalServerError)
         {

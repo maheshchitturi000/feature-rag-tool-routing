@@ -34,7 +34,6 @@ public sealed class ChatService(IRagClient rag, IConversationRepository conversa
                 continue;
             }
 
-            // The answer is complete, so keep it even if the user has just closed the page.
             var savedId = await conversations.SaveAnswerAsync(
                 command.UserId, ask.Question, answer with { ConversationId = conversationId }, CancellationToken.None);
             yield return AnswerEvent.Done(answer with { ConversationId = savedId });

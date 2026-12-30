@@ -34,6 +34,5 @@ public sealed class PasswordResetService(
             HashToken(request.Token), hashed.Hash, hashed.Salt, hashed.Iterations, cancellationToken);
     }
 
-    // Only the hash is stored, so a copy of the database does not contain usable links.
     private static byte[] HashToken(string token) => SHA256.HashData(Encoding.UTF8.GetBytes(token));
 }

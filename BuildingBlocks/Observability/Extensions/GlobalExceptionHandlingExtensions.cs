@@ -7,7 +7,6 @@ namespace BuildingBlocks.Observability;
 
 public static class GlobalExceptionHandlingExtensions
 {
-    /// <summary>Writes the exception to the log and to dbo.AppLogs. Never throws.</summary>
     public static async Task RecordExceptionAsync(this HttpContext context, Exception exception)
     {
         var services = context.RequestServices;

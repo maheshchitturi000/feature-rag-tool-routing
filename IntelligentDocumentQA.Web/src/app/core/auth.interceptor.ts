@@ -15,7 +15,6 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
 
   return next(request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })).pipe(
     catchError((error: unknown) => {
-      // Several requests can fail together; only the first one for this token ends the session.
       if (error instanceof HttpErrorResponse && error.status === 401 && auth.token() === token) {
         auth.signOut();
         void router.navigate(['/login'], { queryParams: { returnUrl: router.url, expired: true } });

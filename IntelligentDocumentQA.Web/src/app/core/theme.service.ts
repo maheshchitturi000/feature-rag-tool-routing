@@ -7,7 +7,6 @@ export const themes = [
 ] as const;
 export type Theme = (typeof themes)[number]['id'];
 
-/** index.html applies the stored theme before the app starts, using the same key. */
 const storageKey = 'theme';
 
 @Injectable({ providedIn: 'root' })
@@ -20,7 +19,6 @@ export class ThemeService {
     try {
       localStorage.setItem(storageKey, theme);
     } catch {
-      // Storage can be blocked; the theme then lasts until the page is reloaded.
     }
   }
 

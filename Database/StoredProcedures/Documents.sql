@@ -96,8 +96,6 @@ BEGIN
 END;
 GO
 
--- Finds the user's conversations whose questions or answers contain the text, newest match first.
--- CHARINDEX is used instead of LIKE so that %, _ and [ in the search text are ordinary characters.
 CREATE OR ALTER PROCEDURE dbo.Conversations_Search
     @UserId nvarchar(200),
     @Query nvarchar(100)

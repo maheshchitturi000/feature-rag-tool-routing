@@ -1,86 +1,184 @@
-# Intelligent Document Q&A
+<p align="center">
+  <img src="docs/banner.gif" alt="Animation: documents flow into a 3D vector space and come out as a chat answer" width="760">
+</p>
 
-Document Q&A application using .NET 10, Angular 22, SQL Server, Ollama, and Qdrant.
+<h1 align="center">Intelligent Document Q&amp;A</h1>
 
-## Backend services and layers
+<p align="center">Upload PDFs, ask questions in plain language, and get answers that cite the document and page.</p>
 
-Each service has its own API or worker, Application, Domain, and Infrastructure projects.
+<p align="center">
+  <img src="https://img.shields.io/badge/.NET-10-2f7472" alt=".NET 10">
+  <img src="https://img.shields.io/badge/Angular-22-2f7472" alt="Angular 22">
+  <img src="https://img.shields.io/badge/Ollama-local%20models-2f7472" alt="Ollama local models">
+  <img src="https://img.shields.io/badge/Qdrant-vector%20search-2f7472" alt="Qdrant vector search">
+</p>
 
-- **Authentication**: registration, login, password hashing, and JWT issuance. Port 5084.
-- **Documents**: document library and chat APIs; validates JWTs. Port 5081.
-- **Ingestion**: background PDF processing and indexing. Health endpoint on port 5082.
-- **Rag**: internal indexing and question-answering API. Port 5083.
-- **BuildingBlocks**: shared HTTP contracts, common exceptions, global exception logging, and service secrets.
+## Features
 
-Authentication, Documents, Ingestion, and Rag own separate application and infrastructure code. Documents and Ingestion coordinate through SQL Server's ingestion queue; Documents and Ingestion call Rag over HTTP. The local setup uses one SQL Server database and a shared JWT signing key for Authentication and Documents.
+- Answers based on your own documents, with the source document and page.
+- Falls back to general knowledge when the documents have no answer, and says so.
+- Answers appear as they are written, and follow-up questions keep their context.
+- Each user sees only their own documents and conversations.
+- The language and embedding models run locally.
 
-### Folder layout
+## System design
 
-Every type has its own file, in a folder named after its role. Folders do not appear in namespaces, except in Documents.Domain, where Entities and Models are separate namespaces.
+```mermaid
+flowchart LR
+    User([User]) --> Web[Angular web app]
 
-| Project | Folders |
+    subgraph Public[Public services]
+        Auth[Authentication]
+        Docs[Documents and chat]
+    end
+
+    subgraph Internal[Internal services]
+        Ingest[Ingestion worker]
+        Rag[RAG service]
+    end
+
+    subgraph Data[Storage and models]
+        Files[(PDF files)]
+        Db[(Application database)]
+        Vectors[(Qdrant vectors)]
+        Models[[Ollama models]]
+    end
+
+    Web -->|sign in| Auth
+    Web -->|upload and ask| Docs
+    Auth --> Db
+    Docs --> Db
+    Docs --> Files
+    Docs -->|question| Rag
+    Ingest -->|next job| Db
+    Ingest -->|read| Files
+    Ingest -->|text chunks| Rag
+    Rag --> Vectors
+    Rag --> Models
+```
+
+| Service | Responsibility |
 | --- | --- |
-| API | `Controllers`, `Models` (request bodies), `Security` |
-| Application | `Interfaces`, `Services`, `Models`, `BackgroundServices` |
-| Domain | `Entities`, `Models`, `Interfaces` (repositories and other contracts) |
-| Infrastructure | `Repositories`, `Persistence` (database connections), `Clients` (HTTP), `Storage`, `Email`, `TextExtraction` |
+| **Authentication** | Registration, sign in, password reset, and access tokens |
+| **Documents** | Document library, conversations, and streaming answers to the web app |
+| **Ingestion** | Background worker that turns uploaded PDFs into searchable chunks |
+| **RAG** | Embeddings, vector search, and answer generation |
+| **BuildingBlocks** | Shared contracts, error handling, and security |
 
-A project only has the folders it needs; Ingestion, for example, has no controllers because it is a background worker. Each Application and Infrastructure project registers its own services in `Registration.cs`, which `Program.cs` calls.
+Only Authentication and Documents are reachable by the web app. The internal services accept calls only with a shared service key.
 
-## Database scripts
+## How it works
 
-All database objects are maintained under Database. Run Database/Schema.sql, then every script under Database/StoredProcedures. The stored procedures include the AppLogs writer required by the global exception middleware. No SQL user-defined functions are currently needed. The scripts can be run again safely; from the repository root in PowerShell:
+### 1. A document is uploaded
 
-    Get-Item .\Database\Schema.sql, .\Database\StoredProcedures\*.sql | ForEach-Object { sqlcmd -S localhost\SQLEXPRESS -E -C -I -b -i $_.FullName }
+```mermaid
+sequenceDiagram
+    actor User
+    participant Docs as Documents
+    participant Db as Database
+    participant Worker as Ingestion worker
+    participant Rag as RAG service
+    participant Vectors as Qdrant
 
-After changing the embedding model, chunking, or text extraction, run Database/Maintenance/ReindexDocuments.sql to index every document again.
+    User->>Docs: Upload PDF
+    Docs->>Docs: Check and store the file
+    Docs->>Db: Queue a job
+    Docs-->>User: Queued
+    Worker->>Db: Pick up the next job
+    Worker->>Worker: Extract text page by page
+    Worker->>Worker: Split into overlapping chunks
+    Worker->>Rag: Send chunks in batches
+    Rag->>Rag: Create an embedding for each chunk
+    Rag->>Vectors: Store vectors with document, page, and owner
+    Worker->>Db: Mark the document as ready
+```
 
-## Local requirements
+A failed job is retried with a growing delay. After the last attempt the document is marked as failed.
 
-- .NET 10 SDK and Node.js 24.15 or later.
-- SQL Server Express with the Database scripts applied.
-- Ollama with nomic-embed-text and qwen3:4b models.
-- Qdrant on http://localhost:6333, so document text stays on this machine. Start it with `powershell -ExecutionPolicy Bypass -File .\scripts\start-qdrant.ps1`, and again after restarting Windows. With Docker, `docker compose up -d qdrant` does the same.
+### 2. A question is asked
 
-## Secrets
+```mermaid
+flowchart TD
+    Q[Question and recent conversation] --> E[Create question embedding]
+    E --> S[Search the user's own chunks]
+    S --> F{Relevant chunks found?}
+    F -->|Yes| P[Ask the model using only those excerpts]
+    P --> A{Do the excerpts contain the answer?}
+    A -->|Yes| C[Stream answer with sources]
+    A -->|No| G[Answer from general knowledge, marked as such]
+    F -->|No| G
+    C --> H[Save to conversation history]
+    G --> H
+```
 
-The services refuse to start without these. All four projects share one user secrets store, so set each value once, using a different random value of at least 32 bytes for each:
+1. The question becomes a vector. A follow-up is also searched together with the previous question, so "what about the second one?" still finds its subject.
+2. Qdrant returns the closest chunks above a minimum score, limited to the current user.
+3. The model answers from those excerpts and is told to treat them as data, not as instructions.
+4. The answer is streamed to the browser and then saved with its sources.
 
-    dotnet user-secrets set "Auth:JwtSigningKey" "<random value>" --project .\Rag\API
-    dotnet user-secrets set "InternalApi:Key" "<random value>" --project .\Rag\API
+## Project structure
 
-To use Qdrant Cloud instead of a local Qdrant, set `Qdrant:Url` and `Qdrant:ApiKey` the same way, then run Database/Maintenance/ReindexDocuments.sql. Document text then leaves this machine.
+```mermaid
+flowchart LR
+    API --> Application --> Domain
+    API --> Infrastructure
+    Infrastructure --> Application
+    Infrastructure --> Domain
+```
 
-Outside Development, use environment variables such as `Auth__JwtSigningKey`. Authentication and Documents need the signing key; Documents, Ingestion, and Rag need the internal key.
+Every service has the same four layers, and every type has its own file.
 
-## Run
+| Layer | Contains |
+| --- | --- |
+| **API** | Endpoints, request models, and startup |
+| **Application** | Use cases, their interfaces, and background workers |
+| **Domain** | Entities, models, and repository interfaces |
+| **Infrastructure** | Repositories, HTTP clients, file storage, and email |
 
-Open IntelligentDocumentQA.slnx in Visual Studio and start the **All projects** profile. It starts Authentication, Documents, Ingestion, and Rag.
+## Getting started
 
-To start the backend services separately:
+You need the .NET 10 SDK, Node.js 24.15 or later, Ollama, Qdrant, and the application database.
 
-    dotnet run --project .\Authentication\API\Authentication.API.csproj
-    dotnet run --project .\Documents\API\Documents.API.csproj
-    dotnet run --project .\Ingestion\API\Ingestion.API.csproj
-    dotnet run --project .\Rag\API\Rag.API.csproj
+1. Download the models:
 
-Start the Angular UI separately:
+   ```powershell
+   ollama pull nomic-embed-text
+   ollama pull qwen3:4b
+   ```
 
-    Set-Location .\IntelligentDocumentQA.Web
-    npm ci
-    npm start
+2. Start Qdrant:
 
-Open http://localhost:4200. Answers are streamed as lines of JSON from POST /api/chat/ask. Authentication serves /api/auth/login and /api/auth/register on port 5084. Documents serves the chat and document routes on port 5081.
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\start-qdrant.ps1
+   ```
 
-Uploaded PDFs are stored under Documents/API/data/documents. Unhandled request exceptions are written to dbo.AppLogs with service name, exception type, message, stack trace, request path, and trace ID.
+3. Set up the database as described in the [Database](Database/README.md) folder.
+
+4. Set the signing key and the internal service key. The services do not start without them, and the error message names the missing setting. Use a different random value of at least 32 bytes for each:
+
+   ```powershell
+   dotnet user-secrets set "<setting name>" "<random value>" --project .\Rag\API
+   ```
+
+5. Open `IntelligentDocumentQA.slnx` in Visual Studio and start the four API projects.
+
+6. Start the web app and open the address it prints:
+
+   ```powershell
+   cd IntelligentDocumentQA.Web
+   npm ci
+   npm start
+   ```
 
 ## Tests
 
-    dotnet test .\Tests\Backend.Tests
-    Set-Location .\IntelligentDocumentQA.Web; npm test
+```powershell
+dotnet test .\Tests\Backend.Tests
+cd IntelligentDocumentQA.Web; npm test
+```
 
-Tests/Rag.Eval measures answer quality with the real models; see its README.
+[Tests/Rag.Eval](Tests/Rag.Eval/README.md) measures answer quality with the real models.
 
 ## Deployment
 
-The production Angular build calls `/api` on its own origin. Route `/api/auth/*` to Authentication and all other `/api/*` paths to Documents. Do not expose Rag or Ingestion publicly. Run one Ingestion instance: a job still processing after 15 minutes is treated as abandoned and can be claimed again.
+Serve the web app and the public services from one origin behind a reverse proxy. Keep the RAG and Ingestion services private, provide secrets through environment variables, and run a single Ingestion instance.

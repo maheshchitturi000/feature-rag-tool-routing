@@ -1,5 +1,3 @@
--- Queues every document for indexing again. Run after changing the embedding model, its prefixes,
--- chunking, or PDF text extraction. The ingestion worker replaces each document's old vectors.
 USE IntelligentDocumentQA;
 GO
 SET XACT_ABORT ON;

@@ -23,7 +23,6 @@ import { httpErrorMessage } from '../core/http-error-message';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HistorySearchComponent {
-  /** Shown until something is typed. */
   readonly recent = input<ConversationSummary[]>([]);
   readonly picked = output<string>();
   readonly query = signal('');
@@ -48,7 +47,6 @@ export class HistorySearchComponent {
           this.error.set('');
           this.searching.set(query.length > 0);
         }),
-        // switchMap also drops the answer to an earlier, slower search.
         switchMap((query) =>
           query
             ? timer(250).pipe(
@@ -91,7 +89,6 @@ export class HistorySearchComponent {
   }
 
   closeOnBackdrop(event: MouseEvent): void {
-    // The dialog has no padding, so only a click on its backdrop targets the element itself.
     if (event.target === this.dialog().nativeElement) this.close();
   }
 

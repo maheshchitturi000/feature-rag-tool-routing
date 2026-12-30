@@ -7,7 +7,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Authentication.Infrastructure;
 
-/// <summary>Emails the link. In Development without a mail server, writes it to the console instead.</summary>
 public sealed class PasswordResetSender(
     IConfiguration configuration,
     IHostEnvironment environment,
@@ -19,8 +18,6 @@ public sealed class PasswordResetSender(
 
     public async Task SendAsync(string email, string token, int lifetimeMinutes, CancellationToken cancellationToken)
     {
-        // The address comes from configuration because the request's Host header can be forged. The token is in the
-        // fragment, which browsers do not send to servers or in the Referer header.
         var webUrl = configuration["PasswordReset:WebUrl"]?.TrimEnd('/')
             ?? throw new InvalidOperationException("PasswordReset:WebUrl is missing.");
         var link = $"{webUrl}/reset-password#token={token}";

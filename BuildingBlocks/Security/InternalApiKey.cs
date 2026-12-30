@@ -9,7 +9,6 @@ public static class InternalApiKey
 {
     public const string HeaderName = "X-Internal-Key";
 
-    /// <summary>Rejects every request under /internal that does not carry the shared service key.</summary>
     public static IApplicationBuilder UseInternalApiKey(this IApplicationBuilder app, string key)
     {
         var expected = Encoding.UTF8.GetBytes(key);

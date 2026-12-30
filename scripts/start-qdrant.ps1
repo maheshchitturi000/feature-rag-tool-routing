@@ -1,6 +1,3 @@
-# Runs Qdrant on this machine without Docker. It keeps running after this window closes; run the script
-# again after restarting Windows. Data is kept in %LOCALAPPDATA%\IntelligentDocumentQA\qdrant.
-# To stop it: Get-Process qdrant* | Stop-Process
 $ErrorActionPreference = 'Stop'
 $version = '1.21.0'
 $sha256 = '204f52da70a6dc6b2efb8e28566a622c5cc5dad8b869578543d6c03c3677446a'
@@ -34,7 +31,6 @@ if (-not (Test-Path $program)) {
     Remove-Item $zip
 }
 
-# No API key is set, so only this machine may connect.
 $env:QDRANT__SERVICE__HOST = '127.0.0.1'
 $env:QDRANT__TELEMETRY_DISABLED = 'true'
 $process = Start-Process $program -WorkingDirectory $folder -WindowStyle Hidden -PassThru

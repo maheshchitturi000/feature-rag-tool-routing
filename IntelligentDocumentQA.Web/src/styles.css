@@ -52,7 +52,6 @@
   --mark: #5d5326;
   --backdrop: rgb(0 0 0 / 50%);
 }
-/* The app's original navy and serif look. */
 :root[data-theme='classic'] {
   --text: #1c2c43;
   --muted: #66748a;
@@ -80,7 +79,6 @@ button:not(:disabled) { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Shared controls */
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--page); font-weight: 600; transition: background .15s, border-color .15s; }
 .button:hover:not(:disabled) { border-color: var(--border-strong); background: var(--hover); }
 .button.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
@@ -99,7 +97,6 @@ button:not(:disabled) { cursor: pointer; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Sign in and registration */
 .auth-screen { display: grid; place-items: center; min-height: 100%; padding: 24px; background: var(--panel); }
 .auth-card { width: min(100%, 400px); padding: 32px; border: 1px solid var(--line); border-radius: 12px; background: var(--page); }
 .auth-card .brand { margin-bottom: 28px; }
@@ -116,7 +113,6 @@ button:not(:disabled) { cursor: pointer; }
 .forgot-link { display: block; width: fit-content; margin: 10px 0 0 auto; font-size: 13px; }
 .link-button { padding: 0; border: 0; background: none; text-decoration: underline; }
 
-/* Workspace: three panels that scroll independently */
 .workspace { display: grid; grid-template-columns: 260px minmax(0, 1fr) 300px; height: 100vh; height: 100dvh; }
 .sidebar { display: flex; flex-direction: column; min-height: 0; padding: 16px 12px 12px; border-right: 1px solid var(--line); background: var(--panel); }
 .sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -140,7 +136,6 @@ button:not(:disabled) { cursor: pointer; }
 .avatar { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--avatar); font-size: 13px; font-weight: 600; }
 .account-name { flex: 1; overflow: hidden; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Chat */
 .chat-area { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .chat-header { display: flex; align-items: center; min-height: 64px; padding: 0 24px; border-bottom: 1px solid var(--line); }
 .chat-header h1 { overflow: hidden; font-size: 16px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
@@ -185,7 +180,6 @@ app-chat-board { display: block; flex: 1; min-height: 0; }
 .send-button:disabled { background: var(--hover); color: var(--muted); cursor: not-allowed; }
 .composer-hint { margin-top: 8px; color: var(--muted); font-size: 12px; text-align: center; }
 
-/* Documents */
 app-document-library { min-height: 0; }
 .library { display: flex; flex-direction: column; height: 100%; padding: 16px; border-left: 1px solid var(--line); background: var(--panel); }
 .library-head { display: flex; align-items: center; justify-content: space-between; min-height: 32px; }
@@ -211,7 +205,6 @@ app-document-library { min-height: 0; }
 .doc-error { display: block; margin-top: 4px; font-size: 12px; }
 .library-note { padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 
-/* History search */
 app-history-search { display: contents; }
 .search-dialog { width: min(600px, calc(100vw - 32px)); max-height: min(560px, 75vh); margin: 12vh auto auto; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--page); color: var(--text); box-shadow: 0 12px 32px rgb(0 0 0 / 14%); }
 .search-dialog[open] { display: flex; flex-direction: column; }

@@ -42,7 +42,6 @@ BEGIN
 END;
 GO
 
--- Selects 1 when the token was stored, or 0 when the account got one less than a minute ago.
 CREATE OR ALTER PROCEDURE dbo.Authentication_PasswordReset_Create
     @UserId uniqueidentifier,
     @TokenHash binary(32),
@@ -62,7 +61,6 @@ BEGIN
 END;
 GO
 
--- Selects 1 when the password was changed, or 0 when the token is unknown, expired, or already used.
 CREATE OR ALTER PROCEDURE dbo.Authentication_PasswordReset_Consume
     @TokenHash binary(32),
     @PasswordHash varchar(100),
@@ -83,7 +81,6 @@ BEGIN
     FROM dbo.Users AS u
     INNER JOIN @Used AS t ON t.UserId = u.UserId;
 
-    -- Any other link sent to this account stops working too.
     DELETE p FROM dbo.PasswordResetTokens AS p INNER JOIN @Used AS t ON t.UserId = p.UserId;
     COMMIT;
     SELECT CONVERT(bit, COUNT(*)) FROM @Used;

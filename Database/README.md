@@ -1,8 +1,10 @@
-# Database deployment
+# Database
 
-Apply the scripts to the IntelligentDocumentQA SQL Server database in this order:
+This folder holds everything needed to create or update the application database. The scripts can be run again safely.
 
-1. Run Schema.sql to create or update tables and indexes, including dbo.AppLogs.
-2. Run each script in StoredProcedures. These define all procedures used by the service repositories and dbo.AppLogs_Write used by global exception handling.
+1. Run the schema script.
+2. Run every script in the `StoredProcedures` folder.
 
-Repositories call these procedures through Dapper with CommandType.StoredProcedure. Keep table, procedure, and future user-defined function changes in this folder. There are no user-defined SQL functions in the current application.
+After changing the embedding model, chunking, or text extraction, run the script in the `Maintenance` folder to index every document again.
+
+Keep all database changes in this folder.

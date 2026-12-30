@@ -1,5 +1,3 @@
-// Measures answer quality with the real chunking, embeddings, search, prompts and chat model.
-// Usage and scoring are described in the README.md next to this file.
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
@@ -20,7 +18,6 @@ var configuration = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
     .AddJsonFile("appsettings.json")
     .AddCommandLine(args.Where(arg => arg.Contains('=')).ToArray())
-    // Always a collection of its own, so an evaluation never touches real documents.
     .AddInMemoryCollection(new Dictionary<string, string?> { ["Qdrant:Collection"] = "rag_eval" })
     .Build();
 using var services = new ServiceCollection()
@@ -44,7 +41,6 @@ foreach (var (name, pages) in documents)
 
 return searchOnly ? await EvaluateSearchAsync() : await EvaluateAnswersAsync();
 
-// Fast: needs only the embedding model. Shows whether the right page is found and where the score cutoff belongs.
 async Task<int> EvaluateSearchAsync()
 {
     var embeddings = services.GetRequiredService<IEmbeddingGenerator>();
@@ -127,7 +123,6 @@ static IEnumerable<string> Problems(EvalCase test, AnswerResult result)
 }
 
 static string Page(string document, int? page) => $"{document}#{page}";
-// Formatting such as **bold**, "1,500" or an unusual space must not decide whether an answer is right.
 static string Simplify(string text) => Regex.Replace(
     Regex.Replace(text.ToLowerInvariant().Replace('\u2019', '\''), "[*_`,]", ""), @"[\s\u2010-\u2015-]+", " ");
 static double Median(IEnumerable<double> values)
@@ -138,8 +133,6 @@ static double Median(IEnumerable<double> values)
 static T Load<T>(string file) => JsonSerializer.Deserialize<T>(
     File.ReadAllText(Path.Combine(AppContext.BaseDirectory, file)), JsonSerializerOptions.Web)!;
 
-/// <param name="Expect">The answer must contain at least one alternative from every group.</param>
-/// <param name="Source">The page that holds the answer, as "document#page", or null if no document does.</param>
 internal sealed record EvalCase(
     string Id, string Kind, string Question, string[][]? Expect, string? Source, ChatTurn[]? History);
 internal sealed record Outcome(
