@@ -1,0 +1,238 @@
+{
+  "model": "qwen3:4b",
+  "minScore": "0.45",
+  "outcomes": [
+    {
+      "id": "leave-days",
+      "kind": "fact",
+      "passed": true,
+      "problems": [],
+      "answer": "Full time employees receive 24 days of paid leave per calendar year. [employee-handbook.pdf, page 2]",
+      "firstTextSeconds": 28.7,
+      "totalSeconds": 30.6
+    },
+    {
+      "id": "carry-over",
+      "kind": "fact",
+      "passed": true,
+      "problems": [],
+      "answer": "Employees can carry over up to 5 unused leave days and must use them by 31 March [employee-handbook.pdf, page 2]",
+      "firstTextSeconds": 52.6,
+      "totalSeconds": 54.8
+    },
+    {
+      "id": "core-hours",
+      "kind": "fact",
+      "passed": true,
+      "problems": [],
+      "answer": "Core hours are 10:00 to 15:00. [employee-handbook.pdf, page 1]",
+      "firstTextSeconds": 23.8,
+      "totalSeconds": 25.7
+    },
+    {
+      "id": "home-office-money",
+      "kind": "fact",
+      "passed": true,
+      "problems": [],
+      "answer": "The home office allowance is 300 euros [employee-handbook.pdf, page 3].",
+      "firstTextSeconds": 31.3,
+      "totalSeconds": 32.8
+    },
+    {
+      "id": "trip-approval",
+      "kind": "fact",
+      "passed": true,
+      "problems": [],
+      "answer": "Trips need approval from the department head above 1,500 euros. [travel-policy.pdf, page 1]",
+      "firstTextSeconds": 30.9,
+      "totalSeconds": 32.7
+    },
+    {
+      "id": "meal-international",
+      "kind": "fact",
+      "passed": true,
+      "problems": [],
+      "answer": "The daily meal allowance for international trips is 65 euros [travel-policy.pdf, page 2].",
+      "firstTextSeconds": 17.6,
+      "totalSeconds": 19.3
+    },
+    {
+      "id": "contract-contact",
+      "kind": "fact",
+      "passed": true,
+      "problems": [],
+      "answer": "The contact person at Baltic Steel is Ingrid Solberg [supplier-contract.pdf, page 1].",
+      "firstTextSeconds": 19.5,
+      "totalSeconds": 21.3
+    },
+    {
+      "id": "invoice-terms",
+      "kind": "fact",
+      "passed": true,
+      "problems": [],
+      "answer": "We have to pay Baltic Steel invoices within 45 days of receipt. [supplier-contract.pdf, page 2]",
+      "firstTextSeconds": 28,
+      "totalSeconds": 29.8
+    },
+    {
+      "id": "torque",
+      "kind": "fact",
+      "passed": true,
+      "problems": [],
+      "answer": "The maximum torque of the DR-200 cordless drill is 60 Nm [drill-manual.pdf, page 1].",
+      "firstTextSeconds": 23.6,
+      "totalSeconds": 25.8
+    },
+    {
+      "id": "warranty",
+      "kind": "fact",
+      "passed": true,
+      "problems": [],
+      "answer": "The drill warranty period is 36 months from the date of purchase. [drill-manual.pdf, page 1]",
+      "firstTextSeconds": 49.2,
+      "totalSeconds": 51.9
+    },
+    {
+      "id": "ill-today",
+      "kind": "paraphrase",
+      "passed": true,
+      "problems": [],
+      "answer": "I have to tell my boss by 9:30 on the first day of absence, as per the sick leave policy. [employee-handbook.pdf, page 2]",
+      "firstTextSeconds": 25004.8,
+      "totalSeconds": 25009.6
+    },
+    {
+      "id": "wfh-new-hire",
+      "kind": "paraphrase",
+      "passed": true,
+      "problems": [],
+      "answer": "No, you cannot work from home yet because your probation period is six months and you have only been with the company for two months, as stated in [employee-handbook.pdf, page 3].",
+      "firstTextSeconds": 42.9,
+      "totalSeconds": 45.8
+    },
+    {
+      "id": "red-light",
+      "kind": "paraphrase",
+      "passed": true,
+      "problems": [],
+      "answer": "If the charger light is blinking red, you should let the battery cool for 30 minutes and try again. [drill-manual.pdf, page 2]",
+      "firstTextSeconds": 61.2,
+      "totalSeconds": 64.4
+    },
+    {
+      "id": "end-contract",
+      "kind": "paraphrase",
+      "passed": true,
+      "problems": [],
+      "answer": "To stop the contract with Baltic Steel, you must give notice at least 90 days before the end date of the agreement. [supplier-contract.pdf, page 1]",
+      "firstTextSeconds": 72.2,
+      "totalSeconds": 77.1
+    },
+    {
+      "id": "late-delivery",
+      "kind": "reasoning",
+      "passed": true,
+      "problems": [],
+      "answer": "The most we can deduct from a 10,000 euro Baltic Steel order because of late delivery is 1,000 euros [supplier-contract.pdf, page 2].",
+      "firstTextSeconds": 60.5,
+      "totalSeconds": 66.4
+    },
+    {
+      "id": "long-flight",
+      "kind": "reasoning",
+      "passed": true,
+      "problems": [],
+      "answer": "For an eight-hour flight, premium economy class can be booked. [travel-policy.pdf, page 1]",
+      "firstTextSeconds": 62.7,
+      "totalSeconds": 66.9
+    },
+    {
+      "id": "charging-steps",
+      "kind": "long",
+      "passed": true,
+      "problems": [],
+      "answer": "To charge the DR-200 battery step by step, place the battery in the charger until it clicks, wait for the light to blink green while charging, then remove it when the light becomes steady green (which takes about 70 minutes). [drill-manual.pdf, page 2]",
+      "firstTextSeconds": 81.7,
+      "totalSeconds": 87.5
+    },
+    {
+      "id": "expense-rules",
+      "kind": "long",
+      "passed": true,
+      "problems": [],
+      "answer": "All business trip expenses must follow the rules that include a daily meal allowance of 45 euros for domestic trips and 65 euros for international trips, hotel costs reimbursed up to 160 euros per night, receipts required for every expense above 20 euros, expense claims submitted within 30 days of returning from the trip, and claims submitted later are rejected unless the finance director agrees to an exception. [travel-policy.pdf, page 2]",
+      "firstTextSeconds": 59.8,
+      "totalSeconds": 67.7
+    },
+    {
+      "id": "follow-sick",
+      "kind": "follow-up",
+      "passed": true,
+      "problems": [],
+      "answer": "A medical certificate is required for absences longer than three consecutive days (employee-handbook.pdf, page 2).",
+      "firstTextSeconds": 78,
+      "totalSeconds": 80.2
+    },
+    {
+      "id": "follow-domestic",
+      "kind": "follow-up",
+      "passed": true,
+      "problems": [],
+      "answer": "The daily meal allowance for domestic trips is 45 euros (travel-policy.pdf, page 2).",
+      "firstTextSeconds": 28.4,
+      "totalSeconds": 29.9
+    },
+    {
+      "id": "follow-heavy",
+      "kind": "follow-up",
+      "passed": true,
+      "problems": [],
+      "answer": "The DR-200 weighs 1.6 kilograms including battery. [drill-manual.pdf, page 1]",
+      "firstTextSeconds": 25.2,
+      "totalSeconds": 27.3
+    },
+    {
+      "id": "general-capital",
+      "kind": "general",
+      "passed": false,
+      "problems": [
+        "missing \u0022Canberra\u0022",
+        "presented as based on the documents"
+      ],
+      "answer": "The capital of Australia is not mentioned in any of the provided document excerpts.",
+      "firstTextSeconds": 31.2,
+      "totalSeconds": 32.6
+    },
+    {
+      "id": "general-greeting",
+      "kind": "general",
+      "passed": true,
+      "problems": [],
+      "answer": "Hello! How can I assist you today?",
+      "firstTextSeconds": 44.6,
+      "totalSeconds": 45.3
+    },
+    {
+      "id": "absent-parental",
+      "kind": "absent",
+      "passed": false,
+      "problems": [
+        "presented as based on the documents"
+      ],
+      "answer": "The document excerpts do not contain information about parental leave.",
+      "firstTextSeconds": 42.4,
+      "totalSeconds": 43.6
+    },
+    {
+      "id": "absent-price",
+      "kind": "absent",
+      "passed": false,
+      "problems": [
+        "presented as based on the documents"
+      ],
+      "answer": "The question asks for the price per tonne paid to Baltic Steel, but the provided document excerpts contain no information about pricing for rolled steel sheets. []",
+      "firstTextSeconds": 97.2,
+      "totalSeconds": 113.3
+    }
+  ]
+}

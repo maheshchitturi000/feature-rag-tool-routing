@@ -9,11 +9,12 @@ export function httpErrorMessage(
     return 'Cannot reach a backend service. Check your connection and that the services are running.';
   }
 
-  const message = error.error?.message;
+  const body = parseBody(error.error);
+  const message = body?.message;
   if (typeof message === 'string') return message;
 
   // ASP.NET Core model validation: { errors: { Password: ['...'] } }
-  const errors: unknown = error.error?.errors;
+  const errors = body?.errors;
   if (errors && typeof errors === 'object') {
     const messages = Object.values(errors)
       .flat()
@@ -21,4 +22,14 @@ export function httpErrorMessage(
     if (messages.length > 0) return messages.join(' ');
   }
   return fallback;
+}
+
+/** Requests that read a streamed response receive their error body as text. */
+function parseBody(body: unknown): { message?: unknown; errors?: unknown } | null {
+  if (typeof body !== 'string') return body as { message?: unknown; errors?: unknown } | null;
+  try {
+    return JSON.parse(body);
+  } catch {
+    return null;
+  }
 }

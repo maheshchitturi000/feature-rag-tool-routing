@@ -12,8 +12,8 @@ public interface IEmbeddingGenerator
 
 public interface IAnswerGenerator
 {
-    /// <summary>Returns the final answer without model reasoning, or an empty string if the model did not finish one.</summary>
-    Task<string> GenerateAsync(string instructions, IReadOnlyList<ChatTurn> history, string prompt, CancellationToken cancellationToken);
+    /// <summary>Yields the answer in pieces without model reasoning, or nothing if the model did not finish reasoning.</summary>
+    IAsyncEnumerable<string> GenerateAsync(string instructions, IReadOnlyList<ChatTurn> history, string prompt, CancellationToken cancellationToken);
 }
 
 public interface IVectorStore

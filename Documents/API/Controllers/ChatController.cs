@@ -1,5 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using BuildingBlocks.Contracts;
+using BuildingBlocks.Observability;
 using Documents.Application;
 using Documents.Domain.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -18,10 +20,13 @@ public sealed class ChatController(IChatService chat) : ControllerBase
         ?? throw new InvalidOperationException("The authenticated user id is missing.");
 
     [HttpPost("ask")]
-    public async Task<IActionResult> Ask(AskRequest request, CancellationToken cancellationToken) =>
-        Ok(await chat.AskAsync(
-            new AskCommand(UserId, request.Question, request.ConversationId, request.TopK),
-            cancellationToken));
+    public Task Ask(AskRequest request, CancellationToken cancellationToken) =>
+        HttpContext.WriteJsonLinesAsync(
+            chat.AskAsync(
+                new AskCommand(UserId, request.Question, request.ConversationId, request.TopK),
+                cancellationToken),
+            AnswerEvent.Error("The answer could not be completed. Please try again."),
+            cancellationToken);
 
     [HttpGet("conversations")]
     public async Task<IActionResult> ListConversations(CancellationToken cancellationToken) =>

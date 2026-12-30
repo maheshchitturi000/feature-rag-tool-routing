@@ -4,6 +4,7 @@ import {
   DestroyRef,
   ElementRef,
   afterRenderEffect,
+  computed,
   effect,
   input,
   output,
@@ -34,8 +35,11 @@ export class ChatBoardComponent {
   readonly activeConversationId = signal<string | null>(null);
   readonly busy = signal(false);
   readonly error = signal('');
+  readonly status = signal('');
+  readonly answering = computed(() => this.messages().at(-1)?.streaming ?? false);
   question = '';
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
+  private followAnswer = true;
   /** Changes whenever another conversation is shown, so late answers can be recognised. */
   private view = 0;
 
@@ -46,6 +50,7 @@ export class ChatBoardComponent {
     afterRenderEffect(() => {
       this.messages();
       this.busy();
+      if (!this.followAnswer) return;
       const element = this.scroller().nativeElement;
       element.scrollTop = element.scrollHeight;
     });
@@ -57,6 +62,7 @@ export class ChatBoardComponent {
       this.messages.set([]);
       this.busy.set(false);
       this.view++;
+      this.followAnswer = true;
       if (!id) return;
       const loading = untracked(() =>
         this.chatApi.messages(id).subscribe({
@@ -78,10 +84,20 @@ export class ChatBoardComponent {
     if (!value || this.busy()) return;
 
     const view = this.view;
-    this.messages.update((messages) => [...messages, { role: 'user', text: value }]);
+    const asked: ChatMessage = { role: 'user', text: value };
+    this.messages.update((messages) => [...messages, asked]);
     this.question = '';
     this.error.set('');
+    this.status.set('Searching your documents');
     this.busy.set(true);
+    this.followAnswer = true;
+
+    const fail = (message: string) => {
+      if (view !== this.view) return;
+      this.messages.update((all) => all.filter((item) => item !== asked && !item.streaming));
+      this.question = value;
+      this.error.set(message);
+    };
     this.chatApi
       .ask(value, this.activeConversationId())
       .pipe(
@@ -91,23 +107,43 @@ export class ChatBoardComponent {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (result) => {
-          this.conversationChanged.emit(view === this.view ? result.conversationId : null);
-          // The answer is saved on the server; it is only shown if its conversation is still open.
-          if (view !== this.view) return;
-          this.activeConversationId.set(result.conversationId);
-          this.messages.update((messages) => [
-            ...messages,
-            { role: 'assistant', text: result.answer, sources: result.sources ?? [] },
-          ]);
+        next: (event) => {
+          const open = view === this.view;
+          switch (event.type) {
+            case 'status':
+              if (open) this.status.set(event.text);
+              break;
+            case 'delta':
+              if (open) this.showAnswer((text) => ({ text: text + event.text, streaming: true }));
+              break;
+            case 'done':
+              this.conversationChanged.emit(open ? event.result.conversationId : null);
+              // The answer is saved on the server; it is only shown if its conversation is still open.
+              if (!open) return;
+              this.activeConversationId.set(event.result.conversationId);
+              this.showAnswer(() => ({ text: event.result.answer, sources: event.result.sources }));
+              break;
+            case 'error':
+              fail(event.text);
+          }
         },
-        error: (error: unknown) => {
-          if (view !== this.view) return;
-          this.messages.update((messages) => messages.slice(0, -1));
-          this.question = value;
-          this.error.set(httpErrorMessage(error, 'Could not get an answer.'));
-        },
+        error: (error: unknown) => fail(httpErrorMessage(error, 'Could not get an answer.')),
       });
+  }
+
+  /** Keeps following a growing answer unless the user has scrolled up to read. */
+  scrolled(): void {
+    const element = this.scroller().nativeElement;
+    this.followAnswer = element.scrollHeight - element.scrollTop - element.clientHeight < 60;
+  }
+
+  /** Updates the answer being written, or adds it if this is its first part. */
+  private showAnswer(change: (text: string) => Omit<ChatMessage, 'role'>): void {
+    this.messages.update((messages) => {
+      const current = messages.at(-1);
+      const rest = current?.streaming ? messages.slice(0, -1) : messages;
+      return [...rest, { role: 'assistant', ...change(current?.streaming ? current.text : '') }];
+    });
   }
 
   submitOnEnter(event: Event): void {

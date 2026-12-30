@@ -19,8 +19,8 @@ public static class Registration
         {
             client.BaseAddress = new Uri(configuration["Services:Rag"] ?? "http://localhost:5083");
             client.DefaultRequestHeaders.Add(InternalApiKey.HeaderName, ServiceSecrets.RequireInternalApiKey(configuration));
-            // An answer can need two model calls, each allowed 3 minutes by the Rag service.
-            client.Timeout = TimeSpan.FromMinutes(7);
+            // Covers the search until the answer starts to stream. The Rag service limits the answer itself.
+            client.Timeout = TimeSpan.FromMinutes(4);
         });
         return services;
     }

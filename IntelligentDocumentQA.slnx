@@ -31,5 +31,6 @@
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="Tests/Backend.Tests/Backend.Tests.csproj" />
+    <Project Path="Tests/Rag.Eval/Rag.Eval.csproj" />
   </Folder>
 </Solution>

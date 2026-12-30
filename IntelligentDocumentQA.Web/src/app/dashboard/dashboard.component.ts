@@ -1,11 +1,12 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { ChatApiService } from '../core/chat-api.service';
 import { ConversationSummary } from '../core/api.models';
 import { AuthApiService } from '../core/auth-api.service';
 import { httpErrorMessage } from '../core/http-error-message';
 import { ThemeService, themes } from '../core/theme.service';
+import { BrandComponent } from '../shared/brand.component';
 import { ChatBoardComponent } from './chat-board.component';
 import { DocumentLibraryComponent } from './document-library.component';
 import { HistorySearchComponent } from './history-search.component';
@@ -13,7 +14,7 @@ import { HistorySearchComponent } from './history-search.component';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [ChatBoardComponent, DatePipe, DocumentLibraryComponent, HistorySearchComponent, RouterLink],
+  imports: [BrandComponent, ChatBoardComponent, DatePipe, DocumentLibraryComponent, HistorySearchComponent],
   templateUrl: './dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

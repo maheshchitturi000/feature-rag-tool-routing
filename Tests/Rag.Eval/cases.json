@@ -1,0 +1,36 @@
+[
+  { "id": "leave-days", "kind": "fact", "question": "How many days of paid leave do full time employees get?", "expect": [["24"]], "source": "employee-handbook.pdf#2" },
+  { "id": "carry-over", "kind": "fact", "question": "How many unused leave days can I carry over and until when?", "expect": [["5", "five"], ["31 March", "March 31"]], "source": "employee-handbook.pdf#2" },
+  { "id": "core-hours", "kind": "fact", "question": "What are the core hours?", "expect": [["10:00", "10 am"], ["15:00", "3 pm"]], "source": "employee-handbook.pdf#1" },
+  { "id": "home-office-money", "kind": "fact", "question": "How much is the home office allowance?", "expect": [["300"]], "source": "employee-handbook.pdf#3" },
+  { "id": "trip-approval", "kind": "fact", "question": "Above what cost does a trip need approval from the department head?", "expect": [["1500"]], "source": "travel-policy.pdf#1" },
+  { "id": "meal-international", "kind": "fact", "question": "What is the daily meal allowance for international trips?", "expect": [["65"]], "source": "travel-policy.pdf#2" },
+  { "id": "contract-contact", "kind": "fact", "question": "Who is the contact person at Baltic Steel?", "expect": [["Ingrid Solberg"]], "source": "supplier-contract.pdf#1" },
+  { "id": "invoice-terms", "kind": "fact", "question": "Within how many days do we have to pay Baltic Steel invoices?", "expect": [["45"]], "source": "supplier-contract.pdf#2" },
+  { "id": "torque", "kind": "fact", "question": "What is the maximum torque of the DR-200?", "expect": [["60"]], "source": "drill-manual.pdf#1" },
+  { "id": "warranty", "kind": "fact", "question": "How long is the drill warranty?", "expect": [["36 months", "three years", "3 years"]], "source": "drill-manual.pdf#1" },
+
+  { "id": "ill-today", "kind": "paraphrase", "question": "I woke up ill today. By what time do I have to tell my boss?", "expect": [["9:30"]], "source": "employee-handbook.pdf#2" },
+  { "id": "wfh-new-hire", "kind": "paraphrase", "question": "I started two months ago. Can I work from home yet?", "expect": [["six months", "6 months", "probation"]], "source": "employee-handbook.pdf#3" },
+  { "id": "red-light", "kind": "paraphrase", "question": "The charger light is blinking red, what should I do?", "expect": [["cool"], ["30"]], "source": "drill-manual.pdf#2" },
+  { "id": "end-contract", "kind": "paraphrase", "question": "How early must we tell Baltic Steel that we do not want to continue the contract?", "expect": [["90"]], "source": "supplier-contract.pdf#1" },
+
+  { "id": "late-delivery", "kind": "reasoning", "question": "What is the most we can deduct from a 10,000 euro Baltic Steel order because of late delivery, in euros?", "expect": [["1000"]], "source": "supplier-contract.pdf#2" },
+  { "id": "long-flight", "kind": "reasoning", "question": "Which class can be booked for an eight hour flight?", "expect": [["premium economy"]], "source": "travel-policy.pdf#1" },
+
+  { "id": "charging-steps", "kind": "long", "question": "Explain how to charge the DR-200 battery step by step.", "expect": [["click"], ["green"], ["70"]], "source": "drill-manual.pdf#2" },
+  { "id": "expense-rules", "kind": "long", "question": "List all the rules for expenses on business trips.", "expect": [["45"], ["160"], ["20"], ["30 days"]], "source": "travel-policy.pdf#2" },
+
+  { "id": "follow-sick", "kind": "follow-up", "question": "And when do I need a medical certificate?", "expect": [["three", "3"]], "source": "employee-handbook.pdf#2",
+    "history": [{ "question": "How do I report sick leave?", "answer": "Notify your manager before 9:30 on the first day of absence (employee-handbook.pdf, page 2)." }] },
+  { "id": "follow-domestic", "kind": "follow-up", "question": "And for domestic ones?", "expect": [["45"]], "source": "travel-policy.pdf#2",
+    "history": [{ "question": "What is the daily meal allowance for international trips?", "answer": "65 euros (travel-policy.pdf, page 2)." }] },
+  { "id": "follow-heavy", "kind": "follow-up", "question": "How heavy is it?", "expect": [["1.6"]], "source": "drill-manual.pdf#1",
+    "history": [{ "question": "What is the maximum torque of the DR-200?", "answer": "60 Nm (drill-manual.pdf, page 1)." }] },
+
+  { "id": "general-capital", "kind": "general", "question": "What is the capital of Australia?", "expect": [["Canberra"]] },
+  { "id": "general-greeting", "kind": "general", "question": "hi" },
+
+  { "id": "absent-parental", "kind": "absent", "question": "How many weeks of parental leave does the handbook give?", "expect": [["not ", "no ", "n't"]] },
+  { "id": "absent-price", "kind": "absent", "question": "What price per tonne do we pay Baltic Steel?", "expect": [["not ", "no ", "n't"]] }
+]

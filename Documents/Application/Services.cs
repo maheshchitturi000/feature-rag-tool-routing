@@ -14,7 +14,7 @@ public interface IDocumentService
 
 public interface IChatService
 {
-    Task<AnswerResult> AskAsync(AskCommand command, CancellationToken cancellationToken);
+    IAsyncEnumerable<AnswerEvent> AskAsync(AskCommand command, CancellationToken cancellationToken);
     Task<IReadOnlyList<ConversationSummary>> ListConversationsAsync(string userId, CancellationToken cancellationToken);
     Task<IReadOnlyList<ConversationSearchResult>> SearchAsync(string userId, string? query, CancellationToken cancellationToken);
     Task<IReadOnlyList<ChatMessage>> GetMessagesAsync(Guid conversationId, string userId, CancellationToken cancellationToken);
@@ -22,6 +22,6 @@ public interface IChatService
 
 public interface IRagClient
 {
-    Task<AnswerResult> AskAsync(RagAskCommand request, CancellationToken cancellationToken);
+    IAsyncEnumerable<AnswerEvent> AskAsync(RagAskCommand request, CancellationToken cancellationToken);
     Task DeleteDocumentAsync(Guid documentId, string userId, CancellationToken cancellationToken);
 }

@@ -27,15 +27,16 @@ After changing the embedding model, chunking, or text extraction, run Database/M
 - .NET 10 SDK and Node.js 24.15 or later.
 - SQL Server Express with the Database scripts applied.
 - Ollama with nomic-embed-text and qwen3:4b models.
-- Qdrant. Rag/API/appsettings.json points to a Qdrant Cloud cluster, so document text and vectors leave this machine. To keep them local, run `docker compose up qdrant` and set `Qdrant:Url` to http://localhost:6333.
+- Qdrant on http://localhost:6333, so document text stays on this machine. Start it with `powershell -ExecutionPolicy Bypass -File .\scripts\start-qdrant.ps1`, and again after restarting Windows. With Docker, `docker compose up -d qdrant` does the same.
 
 ## Secrets
 
-The services refuse to start without these. All four projects share one user secrets store, so set each value once, using a different random value of at least 32 bytes for the first two:
+The services refuse to start without these. All four projects share one user secrets store, so set each value once, using a different random value of at least 32 bytes for each:
 
     dotnet user-secrets set "Auth:JwtSigningKey" "<random value>" --project .\Rag\API
     dotnet user-secrets set "InternalApi:Key" "<random value>" --project .\Rag\API
-    dotnet user-secrets set "Qdrant:ApiKey" "<Qdrant Cloud key>" --project .\Rag\API
+
+To use Qdrant Cloud instead of a local Qdrant, set `Qdrant:Url` and `Qdrant:ApiKey` the same way, then run Database/Maintenance/ReindexDocuments.sql. Document text then leaves this machine.
 
 Outside Development, use environment variables such as `Auth__JwtSigningKey`. Authentication and Documents need the signing key; Documents, Ingestion, and Rag need the internal key.
 
@@ -56,7 +57,7 @@ Start the Angular UI separately:
     npm ci
     npm start
 
-Open http://localhost:4200. Authentication serves /api/auth/login and /api/auth/register on port 5084. Documents serves the chat and document routes on port 5081.
+Open http://localhost:4200. Answers are streamed as lines of JSON from POST /api/chat/ask. Authentication serves /api/auth/login and /api/auth/register on port 5084. Documents serves the chat and document routes on port 5081.
 
 Uploaded PDFs are stored under Documents/API/data/documents. Unhandled request exceptions are written to dbo.AppLogs with service name, exception type, message, stack trace, request path, and trace ID.
 
@@ -64,6 +65,8 @@ Uploaded PDFs are stored under Documents/API/data/documents. Unhandled request e
 
     dotnet test .\Tests\Backend.Tests
     Set-Location .\IntelligentDocumentQA.Web; npm test
+
+Tests/Rag.Eval measures answer quality with the real models; see its README.
 
 ## Deployment
 

@@ -20,6 +20,15 @@ IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE name='UX_Users_Email' AND object_i
     CREATE UNIQUE INDEX UX_Users_Email ON dbo.Users(Email);
 GO
 
+IF OBJECT_ID('dbo.PasswordResetTokens','U') IS NULL
+CREATE TABLE dbo.PasswordResetTokens(
+    TokenHash binary(32) NOT NULL PRIMARY KEY,
+    UserId uniqueidentifier NOT NULL CONSTRAINT FK_PasswordResetTokens_Users REFERENCES dbo.Users(UserId) ON DELETE CASCADE,
+    CreatedDate datetime2 NOT NULL,
+    ExpiresDate datetime2 NOT NULL,
+    INDEX IX_PasswordResetTokens_UserId(UserId));
+GO
+
 IF OBJECT_ID('dbo.Documents','U') IS NULL
 CREATE TABLE dbo.Documents(
     DocumentId uniqueidentifier NOT NULL PRIMARY KEY,

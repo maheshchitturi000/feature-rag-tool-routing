@@ -31,6 +31,14 @@ export class AuthApiService {
       .pipe(tap((response) => this.saveSession(response)));
   }
 
+  forgotPassword(email: string): Observable<unknown> {
+    return this.http.post(`${environment.authApiBaseUrl}/auth/forgot-password`, { email });
+  }
+
+  resetPassword(token: string, password: string): Observable<unknown> {
+    return this.http.post(`${environment.authApiBaseUrl}/auth/reset-password`, { token, password });
+  }
+
   signOut(): void {
     sessionStorage.removeItem(tokenStorageKey);
     sessionStorage.removeItem(userStorageKey);

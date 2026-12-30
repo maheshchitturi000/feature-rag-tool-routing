@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpDownloadProgressEvent, HttpEventType } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, defer, from, map, mergeMap } from 'rxjs';
 import {
-  AnswerResponse,
+  AnswerEvent,
   ChatMessage,
   ConversationSearchResult,
   ConversationSummary,
@@ -26,8 +26,33 @@ export class ChatApiService {
     });
   }
 
-  ask(question: string, conversationId: string | null): Observable<AnswerResponse> {
-    return this.http.post<AnswerResponse>(`${this.url}/ask`, { question, conversationId });
+  /** Emits the parts of the answer while the server is still writing it, one per line of JSON. */
+  ask(question: string, conversationId: string | null): Observable<AnswerEvent> {
+    return defer(() => {
+      let parsed = 0;
+      return this.http
+        .post(
+          `${this.url}/ask`,
+          { question, conversationId },
+          { observe: 'events', reportProgress: true, responseType: 'text' },
+        )
+        .pipe(
+          mergeMap((event) => {
+            // Both carry everything received so far, so continue after the last complete line.
+            const text =
+              event.type === HttpEventType.DownloadProgress
+                ? (event as HttpDownloadProgressEvent).partialText
+                : event.type === HttpEventType.Response
+                  ? event.body
+                  : null;
+            const end = (text?.lastIndexOf('\n') ?? -1) + 1;
+            if (!text || end <= parsed) return from<AnswerEvent[]>([]);
+            const lines = text.slice(parsed, end).split('\n').filter(Boolean);
+            parsed = end;
+            return from(lines.map((line) => JSON.parse(line) as AnswerEvent));
+          }),
+        );
+    });
   }
 
   messages(conversationId: string): Observable<ChatMessage[]> {

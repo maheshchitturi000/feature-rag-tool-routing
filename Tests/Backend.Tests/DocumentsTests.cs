@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using BuildingBlocks.Contracts;
 using Documents.Application;
 using Documents.Domain;
@@ -38,10 +39,14 @@ public sealed class DocumentsTests
         var chat = new ChatService(rag, new Conversations());
         var conversation = Guid.NewGuid();
 
-        await chat.AskAsync(new AskCommand("owner", "next", conversation), CancellationToken.None);
+        var events = new List<AnswerEvent>();
+        await foreach (var item in chat.AskAsync(new AskCommand("owner", "next", conversation), CancellationToken.None))
+            events.Add(item);
+        Assert.Equal([AnswerEvent.DeltaType, AnswerEvent.DoneType], events.Select(item => item.Type));
+        Assert.Equal(conversation, events[^1].Result!.ConversationId);
         Assert.Equal(["q3", "q4", "q5", "q6"], rag.Asked!.History!.Select(turn => turn.Question));
 
-        await chat.AskAsync(new AskCommand("intruder", "next", conversation), CancellationToken.None);
+        await foreach (var _ in chat.AskAsync(new AskCommand("intruder", "next", conversation), CancellationToken.None)) { }
         Assert.Empty(rag.Asked!.History!);
     }
 
@@ -61,10 +66,13 @@ public sealed class DocumentsTests
     private sealed class Rag(List<string> calls) : IRagClient
     {
         public RagAskCommand? Asked { get; private set; }
-        public Task<AnswerResult> AskAsync(RagAskCommand request, CancellationToken cancellationToken)
+        public async IAsyncEnumerable<AnswerEvent> AskAsync(
+            RagAskCommand request, [EnumeratorCancellation] CancellationToken cancellationToken)
         {
             Asked = request;
-            return Task.FromResult(new AnswerResult("answer", [], request.ConversationId));
+            await Task.Yield();
+            yield return AnswerEvent.Delta("answer");
+            yield return AnswerEvent.Done(new AnswerResult("answer", [], request.ConversationId));
         }
         public Task DeleteDocumentAsync(Guid documentId, string userId, CancellationToken cancellationToken)
         {

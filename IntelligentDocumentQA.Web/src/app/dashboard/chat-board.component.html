@@ -1,5 +1,5 @@
 <section class="chat">
-  <div class="chat-scroll" #scroller>
+  <div class="chat-scroll" #scroller (scroll)="scrolled()">
     @if (messages().length === 0) {
       <div class="chat-empty">
         <h2>What would you like to know?</h2>
@@ -10,12 +10,12 @@
         </div>
       </div>
     } @else {
-      <div class="messages" aria-live="polite">
+      <div class="messages" aria-live="polite" [attr.aria-busy]="busy()">
         @for (message of messages(); track $index) {
           @if (message.role === 'user') {
             <article class="message user-message" aria-label="You"><p>{{ message.text }}</p></article>
           } @else {
-            <article class="message" aria-label="Assistant">
+            <article class="message" [class.streaming]="message.streaming" aria-label="Assistant">
               <p>{{ message.text }}</p>
               @if (message.sources?.length) {
                 <details class="sources">
@@ -27,14 +27,14 @@
                     </div>
                   }
                 </details>
-              } @else {
+              } @else if (!message.streaming) {
                 <span class="tag">Not based on your documents</span>
               }
             </article>
           }
         }
-        @if (busy()) {
-          <div class="thinking"><i></i><i></i><i></i> Searching your documents. This can take a minute.</div>
+        @if (busy() && !answering()) {
+          <div class="thinking"><i></i><i></i><i></i> {{ status() }}</div>
         }
       </div>
     }

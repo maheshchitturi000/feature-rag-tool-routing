@@ -1,6 +1,7 @@
+using System.Net;
 using System.Net.Http.Json;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using BuildingBlocks.Contracts;
 using Microsoft.Extensions.Configuration;
 using Rag.Domain;
@@ -34,10 +35,14 @@ public sealed class OllamaEmbeddingGenerator(HttpClient client, IConfiguration c
     }
 }
 
-public sealed partial class OllamaAnswerGenerator(HttpClient client, IConfiguration configuration) : IAnswerGenerator
+public sealed class OllamaAnswerGenerator(HttpClient client, IConfiguration configuration) : IAnswerGenerator
 {
-    public async Task<string> GenerateAsync(
-        string instructions, IReadOnlyList<ChatTurn> history, string prompt, CancellationToken cancellationToken)
+    // HttpClient.Timeout stops counting once the first token arrives, so the whole answer needs its own limit.
+    private static readonly TimeSpan AnswerTimeout = TimeSpan.FromMinutes(3);
+
+    public async IAsyncEnumerable<string> GenerateAsync(
+        string instructions, IReadOnlyList<ChatTurn> history, string prompt,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var messages = new List<object> { new { role = "system", content = instructions } };
         foreach (var turn in history)
@@ -47,28 +52,47 @@ public sealed partial class OllamaAnswerGenerator(HttpClient client, IConfigurat
         }
         messages.Add(new { role = "user", content = prompt });
 
-        using var response = await client.PostAsJsonAsync(
-            "/api/chat",
-            new
-            {
-                model = configuration["Ollama:ChatModel"] ?? "qwen3:4b",
-                messages,
-                stream = false,
-                // With think=false qwen3:4b writes its reasoning into the answer. With think=true Ollama
-                // returns it in a separate field, which is ignored here.
-                think = configuration.GetValue("Ollama:Think", true),
-                options = new { num_predict = configuration.GetValue("Ollama:MaxTokens", 2048) }
-            },
-            cancellationToken);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(AnswerTimeout);
+        var body = new
+        {
+            model = configuration["Ollama:ChatModel"] ?? "qwen3:4b",
+            messages,
+            stream = true,
+            // With think=false qwen3:4b writes its reasoning into the answer. With think=true Ollama
+            // returns it in a separate field, which is ignored here.
+            think = configuration.GetValue("Ollama:Think", true),
+            options = new { num_predict = configuration.GetValue("Ollama:MaxTokens", 2048) }
+        };
+
+        // Ollama answers 500 when its model process crashes while loading, and starts a new one on the next request.
+        var attempt = await SendAsync(body, limit.Token);
+        if (attempt.StatusCode == HttpStatusCode.InternalServerError)
+        {
+            attempt.Dispose();
+            attempt = await SendAsync(body, limit.Token);
+        }
+        using var response = attempt;
         response.EnsureSuccessStatusCode();
-        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        using var json = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
-        var content = json.RootElement.GetProperty("message").GetProperty("content").GetString() ?? string.Empty;
-        return InlineThinking().Replace(content, string.Empty).Trim();
+        using var reader = new StreamReader(await response.Content.ReadAsStreamAsync(limit.Token));
+        while (await reader.ReadLineAsync(limit.Token) is { } line)
+        {
+            if (line.Length == 0)
+                continue;
+            using var json = JsonDocument.Parse(line);
+            if (json.RootElement.TryGetProperty("error", out var error))
+                throw new HttpRequestException($"Ollama stopped while answering: {error}");
+            var content = json.RootElement.GetProperty("message").GetProperty("content").GetString();
+            if (!string.IsNullOrEmpty(content))
+                yield return content;
+        }
     }
 
-    [GeneratedRegex(@"\A.*?</think>", RegexOptions.Singleline)]
-    private static partial Regex InlineThinking();
+    private async Task<HttpResponseMessage> SendAsync(object body, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/chat") { Content = JsonContent.Create(body) };
+        return await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+    }
 }
 
 public sealed class QdrantVectorStore(HttpClient client, IConfiguration configuration) : IVectorStore
@@ -77,7 +101,7 @@ public sealed class QdrantVectorStore(HttpClient client, IConfiguration configur
 
     public async Task EnsureCollectionAsync(CancellationToken cancellationToken)
     {
-        using var check = await client.GetAsync($"/collections/{Collection}", cancellationToken);
+         using var check = await client.GetAsync($"/collections/{Collection}", cancellationToken);
         if (check.StatusCode == System.Net.HttpStatusCode.NotFound)
         {
             using var create = await client.PutAsJsonAsync(

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text;
 using BuildingBlocks.Contracts;
 using Documents.Domain;
@@ -78,7 +79,8 @@ public sealed class ChatService(IRagClient rag, IConversationRepository conversa
     private const int HistoryAnswerLength = 1000;
     private const int MaxSearchLength = 100;
 
-    public async Task<AnswerResult> AskAsync(AskCommand command, CancellationToken cancellationToken)
+    public async IAsyncEnumerable<AnswerEvent> AskAsync(
+        AskCommand command, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(command.Question))
             throw new ArgumentException("Question is required.");
@@ -90,15 +92,20 @@ public sealed class ChatService(IRagClient rag, IConversationRepository conversa
         var history = earlier.TakeLast(HistoryTurns).Select(message => new ChatTurn(
             message.Question,
             message.Answer.Length > HistoryAnswerLength ? message.Answer[..HistoryAnswerLength] : message.Answer)).ToArray();
-        var answer = await rag.AskAsync(
-            new RagAskCommand(command.UserId, command.Question.Trim(), conversationId, command.TopK, history),
-            cancellationToken);
-        var savedId = await conversations.SaveAnswerAsync(
-            command.UserId,
-            command.Question.Trim(),
-            answer with { ConversationId = conversationId },
-            cancellationToken);
-        return answer with { ConversationId = savedId };
+        var ask = new RagAskCommand(command.UserId, command.Question.Trim(), conversationId, command.TopK, history);
+        await foreach (var item in rag.AskAsync(ask, cancellationToken))
+        {
+            if (item is not { Type: AnswerEvent.DoneType, Result: { } answer })
+            {
+                yield return item;
+                continue;
+            }
+
+            // The answer is complete, so keep it even if the user has just closed the page.
+            var savedId = await conversations.SaveAnswerAsync(
+                command.UserId, ask.Question, answer with { ConversationId = conversationId }, CancellationToken.None);
+            yield return AnswerEvent.Done(answer with { ConversationId = savedId });
+        }
     }
 
     public Task<IReadOnlyList<ConversationSummary>> ListConversationsAsync(

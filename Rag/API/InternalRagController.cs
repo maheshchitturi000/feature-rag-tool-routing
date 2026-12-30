@@ -1,4 +1,5 @@
 using BuildingBlocks.Contracts;
+using BuildingBlocks.Observability;
 using Microsoft.AspNetCore.Mvc;
 using Rag.Application;
 
@@ -26,8 +27,11 @@ public sealed class InternalRagController(IRagService rag) : ControllerBase
     }
 
     [HttpPost("ask")]
-    public async Task<IActionResult> Ask(AskRequest request, CancellationToken cancellationToken) =>
-        Ok(await rag.AskAsync(
-            new RagAskCommand(request.UserId, request.Question, request.ConversationId, request.TopK, request.History),
-            cancellationToken));
+    public Task Ask(AskRequest request, CancellationToken cancellationToken) =>
+        HttpContext.WriteJsonLinesAsync(
+            rag.AskAsync(
+                new RagAskCommand(request.UserId, request.Question, request.ConversationId, request.TopK, request.History),
+                cancellationToken),
+            AnswerEvent.Error("The answer could not be completed."),
+            cancellationToken);
 }

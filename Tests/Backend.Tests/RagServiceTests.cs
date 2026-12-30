@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using BuildingBlocks.Contracts;
 using Microsoft.Extensions.Configuration;
 using Rag.Application;
@@ -11,9 +12,18 @@ public sealed class RagServiceTests
     private readonly Vectors vectors = new();
     private readonly Answers answers = new();
 
-    private Task<AnswerResult> AskAsync(params ChatTurn[] history) =>
-        new RagService(embeddings, vectors, answers, new ConfigurationBuilder().Build())
-            .AskAsync(new RagAskCommand("user-1", "What about it?", History: history), CancellationToken.None);
+    private readonly List<AnswerEvent> events = [];
+
+    private async Task<AnswerResult> AskAsync(params ChatTurn[] history)
+    {
+        var service = new RagService(embeddings, vectors, answers, new ConfigurationBuilder().Build());
+        await foreach (var item in service.AskAsync(
+            new RagAskCommand("user-1", "What about it?", History: history), CancellationToken.None))
+            events.Add(item);
+        return events[^1].Result!;
+    }
+
+    private string Streamed => string.Concat(events.Where(item => item.Type == AnswerEvent.DeltaType).Select(item => item.Text));
 
     [Fact]
     public async Task Long_document_answers_are_returned_unchanged()
@@ -22,6 +32,7 @@ public sealed class RagServiceTests
         answers.Replies.Enqueue(answer);
         var result = await AskAsync();
         Assert.Equal(answer, result.Answer);
+        Assert.Equal(answer, Streamed);
         Assert.Single(result.Sources);
         Assert.Equal("user-1", vectors.UserId);
     }
@@ -32,6 +43,7 @@ public sealed class RagServiceTests
         answers.Replies.Enqueue(RagService.NotInDocuments);
         answers.Replies.Enqueue("general");
         var result = await AskAsync();
+        Assert.Equal("general", Streamed);
         Assert.Equal("general", result.Answer);
         Assert.Empty(result.Sources);
     }
@@ -89,11 +101,14 @@ public sealed class RagServiceTests
     {
         public Queue<string> Replies { get; } = new();
         public IReadOnlyList<ChatTurn> History { get; private set; } = [];
-        public Task<string> GenerateAsync(
-            string instructions, IReadOnlyList<ChatTurn> history, string prompt, CancellationToken cancellationToken)
+        public async IAsyncEnumerable<string> GenerateAsync(
+            string instructions, IReadOnlyList<ChatTurn> history, string prompt,
+            [EnumeratorCancellation] CancellationToken cancellationToken)
         {
             History = history;
-            return Task.FromResult(Replies.Dequeue());
+            await Task.Yield();
+            foreach (var piece in Replies.Dequeue().Chunk(3))
+                yield return new string(piece);
         }
     }
 }

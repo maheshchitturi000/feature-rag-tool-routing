@@ -29,6 +29,8 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   text: string;
   sources?: SourceReference[];
+  /** Set while the answer is still being written. */
+  streaming?: boolean;
 }
 
 export interface ConversationSummary {
@@ -46,6 +48,10 @@ export interface StoredChatMessage {
   answer: string;
   sourcesJson?: string | null;
 }
+
+export type AnswerEvent =
+  | { type: 'status' | 'delta' | 'error'; text: string }
+  | { type: 'done'; result: AnswerResponse };
 
 export interface AnswerResponse {
   answer: string;

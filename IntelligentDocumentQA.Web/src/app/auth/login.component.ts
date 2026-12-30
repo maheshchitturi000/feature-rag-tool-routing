@@ -4,11 +4,12 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthApiService } from '../core/auth-api.service';
 import { httpErrorMessage } from '../core/http-error-message';
+import { BrandComponent } from '../shared/brand.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [BrandComponent, FormsModule, RouterLink],
   templateUrl: './login.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -17,6 +18,7 @@ export class LoginComponent {
   password = '';
   readonly busy = signal(false);
   readonly error = signal('');
+  readonly notice = signal('');
 
   constructor(
     private readonly auth: AuthApiService,
@@ -25,6 +27,9 @@ export class LoginComponent {
   ) {
     if (this.route.snapshot.queryParamMap.has('expired')) {
       this.error.set('Your session has expired. Sign in again.');
+    }
+    if (this.route.snapshot.queryParamMap.has('reset')) {
+      this.notice.set('Your password was changed. Sign in with the new one.');
     }
   }
 
@@ -35,6 +40,7 @@ export class LoginComponent {
       return;
     }
     this.error.set('');
+    this.notice.set('');
     this.busy.set(true);
     this.auth
       .login(this.email.trim(), this.password)

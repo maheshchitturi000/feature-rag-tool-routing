@@ -1,4 +1,6 @@
 using System.Net.Http.Json;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
 using BuildingBlocks.Contracts;
 using Documents.Application;
 
@@ -6,15 +8,24 @@ namespace Documents.Infrastructure;
 
 public sealed class RagHttpClient(HttpClient client) : IRagClient
 {
-    public async Task<AnswerResult> AskAsync(RagAskCommand request, CancellationToken cancellationToken)
+    public async IAsyncEnumerable<AnswerEvent> AskAsync(
+        RagAskCommand request, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        using var response = await client.PostAsJsonAsync(
-            "/internal/ask",
-            request,
-            cancellationToken);
+        using var message = new HttpRequestMessage(HttpMethod.Post, "/internal/ask") { Content = JsonContent.Create(request) };
+        using var response = await client.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<AnswerResult>(cancellationToken: cancellationToken)
-            ?? throw new InvalidOperationException("RAG returned an empty response.");
+        using var reader = new StreamReader(await response.Content.ReadAsStreamAsync(cancellationToken));
+        while (await reader.ReadLineAsync(cancellationToken) is { } line)
+        {
+            var item = JsonSerializer.Deserialize<AnswerEvent>(line, JsonSerializerOptions.Web)
+                ?? throw new HttpRequestException("RAG sent an empty line.");
+            if (item.Type == AnswerEvent.ErrorType)
+                throw new HttpRequestException($"RAG failed while answering: {item.Text}");
+            yield return item;
+            if (item.Type == AnswerEvent.DoneType)
+                yield break;
+        }
+        throw new HttpRequestException("RAG closed the connection before the answer was complete.");
     }
 
     public async Task DeleteDocumentAsync(Guid documentId, string userId, CancellationToken cancellationToken)
