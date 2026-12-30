@@ -14,6 +14,19 @@ Each service has its own API or worker, Application, Domain, and Infrastructure 
 
 Authentication, Documents, Ingestion, and Rag own separate application and infrastructure code. Documents and Ingestion coordinate through SQL Server's ingestion queue; Documents and Ingestion call Rag over HTTP. The local setup uses one SQL Server database and a shared JWT signing key for Authentication and Documents.
 
+### Folder layout
+
+Every type has its own file, in a folder named after its role. Folders do not appear in namespaces, except in Documents.Domain, where Entities and Models are separate namespaces.
+
+| Project | Folders |
+| --- | --- |
+| API | `Controllers`, `Models` (request bodies), `Security` |
+| Application | `Interfaces`, `Services`, `Models`, `BackgroundServices` |
+| Domain | `Entities`, `Models`, `Interfaces` (repositories and other contracts) |
+| Infrastructure | `Repositories`, `Persistence` (database connections), `Clients` (HTTP), `Storage`, `Email`, `TextExtraction` |
+
+A project only has the folders it needs; Ingestion, for example, has no controllers because it is a background worker. Each Application and Infrastructure project registers its own services in `Registration.cs`, which `Program.cs` calls.
+
 ## Database scripts
 
 All database objects are maintained under Database. Run Database/Schema.sql, then every script under Database/StoredProcedures. The stored procedures include the AppLogs writer required by the global exception middleware. No SQL user-defined functions are currently needed. The scripts can be run again safely; from the repository root in PowerShell:

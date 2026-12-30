@@ -11,7 +11,7 @@ var internalApiKey = ServiceSecrets.RequireInternalApiKey(builder.Configuration)
 builder.Services.AddControllers();
 builder.Services.AddGlobalExceptionHandling("Rag");
 builder.Services.AddRagInfrastructure(builder.Configuration);
-builder.Services.AddScoped<IRagService, RagService>();
+builder.Services.AddRagApplication();
 
 var app = builder.Build();
 app.UseGlobalExceptionHandling();

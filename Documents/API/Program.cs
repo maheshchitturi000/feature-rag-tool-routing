@@ -16,8 +16,7 @@ ServiceSecrets.RequireInternalApiKey(builder.Configuration);
 builder.Services.AddControllers();
 builder.Services.AddGlobalExceptionHandling("Documents");
 builder.Services.AddDocumentsInfrastructure(builder.Configuration);
-builder.Services.AddScoped<IDocumentService, DocumentService>();
-builder.Services.AddScoped<IChatService, ChatService>();
+builder.Services.AddDocumentsApplication();
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
         ?? ["http://localhost:4200"])

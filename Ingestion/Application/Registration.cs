@@ -1,4 +1,3 @@
-using Ingestion.Domain;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Ingestion.Application;
